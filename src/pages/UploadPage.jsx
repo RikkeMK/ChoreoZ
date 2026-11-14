@@ -1,0 +1,117 @@
+import { useState } from "react";
+import { supabase } from "../lib/supabaseClient";
+import Header from "../components/Header";
+import SpotifySongSearch from "../components/SpotifySongSearch";
+import VideoUpload from "../components/VideoUpload";
+
+export default function UploadPage({
+  user,
+  onBack,
+  onOpenAuth,
+  onUploadSuccess,
+}) {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [videoFile, setVideoFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const [selectedSong, setSelectedSong] = useState(null);
+  const [videoResetKey, setVideoResetKey] = useState(0);
+
+  const handleUpload = async (e) => {
+    e.preventDefault();
+    if (!videoFile || !title.trim()) {
+      setError("Husk at vælge en video og give den en titel.");
+      return;
+    }
+
+    try {
+      setUploading(true);
+      setError("");
+
+      // Laver unikt filnavn og upload til Supabase Storage bucket
+      const fileExt = videoFile.name.split(".").pop();
+      const fileName = `${user.id}-${Date.now()}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("videos")
+        .upload(fileName, videoFile);
+
+      if (uploadError) throw uploadError;
+
+      // Henter public URL til videoen
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("videos").getPublicUrl(fileName);
+
+      // Gem videoinfo i Supabase tabel
+      const { error: dbError } = await supabase.from("videos").insert([
+        {
+          title: title.trim(),
+          description: description.trim(),
+          video_url: publicUrl,
+          user_id: user.id,
+          user_email: user.email,
+          song_title: selectedSong ? selectedSong.name : null,
+          artist_name: selectedSong
+            ? selectedSong.artists.map((a) => a.name).join(", ")
+            : null,
+          album_art: selectedSong ? selectedSong.album.images[0]?.url : null,
+          spotify_url: selectedSong ? selectedSong.external_urls.spotify : null,
+        },
+      ]);
+
+      if (dbError) throw dbError;
+
+      // Nulstil og send brugeren tilbage til HomePage
+      setVideoResetKey((key) => key + 1);
+      setTitle("");
+      setDescription("");
+      setSelectedSong(null);
+      if (onUploadSuccess) onUploadSuccess();
+    } catch (error) {
+      setError(error.message || "Noget gik galt under upload. Prøv igen.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // Hvis brugeren er gæst
+  if (!user) {
+    return (
+      <div>
+        <Header onBack={onBack} title={"Upload video"} />
+        <div>
+          <div>
+            <h2>Log ind for at uploade</h2>
+            <p>
+              Du er i øjeblikket logget ind som gæst. Opret en profil eller log
+              ind for at dele videoer med holdet.
+            </p>
+            <button onClick={onOpenAuth}>Log ind / Opret profil</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <Header onBack={onBack} title={"Upload video"} />
+
+      <main>
+        <div className="flex flex-col gap-1 w-full max-w-sm mx-auto">
+          <form onSubmit={handleUpload}>
+            <VideoUpload
+              onVideoChange={setVideoFile}
+              onError={setError}
+              resetKey={videoResetKey}
+            />
+
+            <SpotifySongSearch onSelect={setSelectedSong} />
+          </form>
+        </div>
+      </main>
+    </div>
+  );
+}

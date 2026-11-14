@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { IoClose } from "react-icons/io5";
 
-export default function AuthModal({ initialOpen = false }) {
+export default function AuthModal({ initialOpen = false, onClose }) {
   const [user, setUser] = useState(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -126,7 +126,10 @@ export default function AuthModal({ initialOpen = false }) {
 
                 <button
                   type="button"
-                  onClick={() => setIsOpen(false)}
+                          onClick={() => {
+                            setIsOpen(false);
+                            onClose?.();
+                          }}
                   className="w-full bg-transparent border border-dark3 text-gray text-sm font-medium py-2.5 rounded-sm hover:text-light hover:border-gray transition cursor-pointer"
                 >
                   Fortsæt som gæst

@@ -9,12 +9,12 @@ export default function AccessGate({ children, onUnlock }) {
   // Henter holdkoden fra .env.local
   const CORRECT_TEAM_CODE = import.meta.env.VITE_TEAM_CODE;
 
-  //   useEffect(() => {
-  //     const savedAccess = localStorage.getItem("choreoz_team_access");
-  //     if (savedAccess === "true") {
-  //       setHasTeamAccess(true);
-  //     }
-  //   }, []);
+  useEffect(() => {
+    const savedAccess = localStorage.getItem("choreoz_team_access");
+    if (savedAccess === "true") {
+      setHasTeamAccess(true);
+    }
+  }, []);
 
   const handleVerify = (e) => {
     e.preventDefault();

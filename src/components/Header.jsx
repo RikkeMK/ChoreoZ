@@ -1,4 +1,5 @@
 import { FaArrowLeft } from "react-icons/fa6";
+import { NavLink } from "react-router-dom";
 import logo from "../assets/logo.svg";
 
 export default function Header({ showLogo = false, title, onBack }) {
@@ -6,9 +7,13 @@ export default function Header({ showLogo = false, title, onBack }) {
     <header className="pt-5">
       {/* Hvis der er en tilbage-knap eller titel på en underside */}
       {onBack ? (
-        <button onClick={onBack}>
-          <FaArrowLeft />
-        </button>
+        <div className="relative flex items-center justify-center w-full max-w-sm mx-auto">
+          <button onClick={onBack} className="absolute left-0">
+            <FaArrowLeft size={24} />
+          </button>
+          {/* Titel hvis det er en underside, ellers tom plads */}
+          {title ? <h1 className="text-xl font-bold">{title}</h1> : <div />}
+        </div>
       ) : (
         <div />
       )}
@@ -20,8 +25,13 @@ export default function Header({ showLogo = false, title, onBack }) {
         </div>
       )}
 
-      {/* Titel hvis det er en underside, ellers tom plads */}
-      {title ? <h1>{title}</h1> : <div />}
+      {showLogo && (
+        <nav className="flex justify-center gap-4 mt-4" aria-label="Hovedmenu">
+          <NavLink to="/">Videoarkiv</NavLink>
+          <NavLink to="/upload">Upload</NavLink>
+          <NavLink to="/profile">Profil</NavLink>
+        </nav>
+      )}
     </header>
   );
 }
