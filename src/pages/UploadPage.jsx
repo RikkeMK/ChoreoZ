@@ -3,6 +3,8 @@ import { supabase } from "../lib/supabaseClient";
 import Header from "../components/Header";
 import SpotifySongSearch from "../components/SpotifySongSearch";
 import VideoUpload from "../components/VideoUpload";
+import SelectField from "../components/SelectField";
+import { tempoOptions, zumbaGenreOptions } from "../constants/zumbaData";
 
 export default function UploadPage({
   user,
@@ -11,6 +13,8 @@ export default function UploadPage({
   onUploadSuccess,
 }) {
   const [title, setTitle] = useState("");
+  const [genre, setGenre] = useState("");
+  const [tempo, setTempo] = useState("");
   const [description, setDescription] = useState("");
   const [videoFile, setVideoFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -109,6 +113,22 @@ export default function UploadPage({
             />
 
             <SpotifySongSearch onSelect={setSelectedSong} />
+
+            <SelectField
+              label="Genre"
+              value={genre}
+              onChange={setGenre}
+              options={zumbaGenreOptions}
+              placeholder="Vælg genre..."
+            />
+
+            <SelectField
+              label="Tempo"
+              value={tempo}
+              onChange={setTempo}
+              options={tempoOptions}
+              placeholder="Vælg tempo..."
+            />
           </form>
         </div>
       </main>
