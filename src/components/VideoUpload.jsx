@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { IoClose, IoCloudUploadOutline } from "react-icons/io5";
 import { FaVideo } from "react-icons/fa6";
+import Button from "./Button";
 
 export default function VideoUpload({ onVideoChange, onError, resetKey = 0 }) {
   const [videoFile, setVideoFile] = useState(null);
@@ -46,13 +47,12 @@ export default function VideoUpload({ onVideoChange, onError, resetKey = 0 }) {
         <div className="flex-1 flex flex-col items-center justify-center py-8">
           <div className="relative flex flex-col items-center gap-4 w-full max-w-sm p-6 outline-1 outline-dashed rounded-sm">
             <IoCloudUploadOutline size={54} />
-            <button
-              type="button"
+            <Button
               onClick={() => fileInputRef.current?.click()}
-              className="bg-green py-3 px-8 rounded-sm text-dark1"
+              className="w-auto! px-6"
             >
               Vælg videofil
-            </button>
+            </Button>
           </div>
 
           <input

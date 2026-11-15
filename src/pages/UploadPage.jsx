@@ -6,6 +6,7 @@ import VideoUpload from "../components/VideoUpload";
 import SelectField from "../components/SelectField";
 import { tempoOptions, zumbaGenreOptions } from "../constants/zumbaData";
 import TextAreaField from "../components/TextAreaField";
+import Button from "../components/Button";
 
 export default function UploadPage({
   user,
@@ -140,6 +141,10 @@ export default function UploadPage({
               onChange={setDescription}
               placeholder="Tilføj noter om koreografien, opvarmning, sværhedsgrad..."
             />
+
+            <Button type="submit" disabled={uploading} className="mt-6">
+              {uploading ? "Uploader video..." : "Upload video"}
+            </Button>
           </form>
         </div>
       </main>
