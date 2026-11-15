@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { IoClose } from "react-icons/io5";
+import Button from "../components/Button";
 
-export default function AuthModal({ initialOpen = false }) {
+export default function AuthModal({ initialOpen = false, onClose }) {
   const [user, setUser] = useState(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -105,12 +106,9 @@ export default function AuthModal({ initialOpen = false }) {
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full bg-dark3 border border-dark3 rounded-sm px-4 py-3 text-light placeholder-gray focus:outline-none focus:border-green transition"
                 />
-                <button
-                  type="submit"
-                  className="w-full bg-green text-dark1 font-bold py-3 rounded-sm hover:opacity-90 transition shadow-md cursor-pointer"
-                >
+                <Button type="submit">
                   {isSignUp ? "Opret profil" : "Log ind"}
-                </button>
+                </Button>
               </form>
 
               <div className="mt-6 flex flex-col gap-4 text-center">
@@ -124,13 +122,15 @@ export default function AuthModal({ initialOpen = false }) {
                     : "Ingen profil endnu? Opret en her"}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="w-full bg-transparent border border-dark3 text-gray text-sm font-medium py-2.5 rounded-sm hover:text-light hover:border-gray transition cursor-pointer"
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setIsOpen(false);
+                    onClose?.();
+                  }}
                 >
                   Fortsæt som gæst
-                </button>
+                </Button>
               </div>
 
               {message && (

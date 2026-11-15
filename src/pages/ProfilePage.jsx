@@ -1,13 +1,14 @@
+import Header from "../components/Header";
 import { supabase } from "../lib/supabaseClient";
 
-export default function ProfilePage({ user }) {
+export default function ProfilePage({ user, onBack }) {
   const handleLogout = async () => {
     await supabase.auth.signOut();
   };
 
   return (
     <div className="p-4 flex flex-col gap-4">
-      <h1 className="text-xl font-bold text-light">Min Profil</h1>
+      <Header onBack={onBack} title={"Min Profil"} />
 
       {user ? (
         <div className="bg-dark2 border border-dark3 rounded-xl p-6 flex flex-col gap-4">

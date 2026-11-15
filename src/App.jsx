@@ -1,18 +1,64 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Route, Routes, useNavigate } from "react-router-dom";
 import AccessGate from "./auth/AccessGate";
 import AuthModal from "./auth/AuthModal";
+import { supabase } from "./lib/supabaseClient";
 import HomePage from "./pages/HomePage";
+import ProfilePage from "./pages/ProfilePage";
+import UploadPage from "./pages/UploadPage";
 
 export default function App() {
   const [openAuthOnStart, setOpenAuthOnStart] = useState(false);
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   return (
     <div className="min-h-screen bg-dark1 font-sans text-light">
       <AccessGate onUnlock={() => setOpenAuthOnStart(true)}>
         <div>
-          <HomePage />
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route
+              path="/upload"
+              element={
+                <UploadPage
+                  user={user}
+                  onBack={() => navigate("/")}
+                  onOpenAuth={() => setOpenAuthOnStart(true)}
+                  onUploadSuccess={() => navigate("/")}
+                />
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProfilePage
+                  user={user}
+                  onBack={() => navigate("/")}
+                  onOpenAuth={() => setOpenAuthOnStart(true)}
+                />
+              }
+            />
+          </Routes>
 
-          <AuthModal initialOpen={openAuthOnStart} />
+          <AuthModal
+            initialOpen={openAuthOnStart}
+            onClose={() => setOpenAuthOnStart(false)}
+          />
         </div>
       </AccessGate>
     </div>
