@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import SearchInput from "./SearchInput";
 import { supabase } from "../lib/supabaseClient";
+import { IoClose } from "react-icons/io5";
 
-export default function SpotifySongSearch({ onSelect }) {
+export default function SpotifySongSearch({ onSelect, selectedSong }) {
   const [query, setQuery] = useState("");
   const [songs, setSongs] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -10,7 +11,14 @@ export default function SpotifySongSearch({ onSelect }) {
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState("");
 
+  const skipNextSearch = useRef(false);
+
   useEffect(() => {
+    if (skipNextSearch.current) {
+      skipNextSearch.current = false;
+      return;
+    }
+
     if (query.trim().length < 2) {
       setSongs([]);
       setHasMore(false);
@@ -92,10 +100,58 @@ export default function SpotifySongSearch({ onSelect }) {
 
   const handleSelect = (song) => {
     onSelect(song);
-    setQuery(`${song.name} - ${song.artists[0].name}`);
+    skipNextSearch.current = true;
+    setQuery("");
     setSongs([]);
     setHasMore(false);
   };
+
+  const handleClear = () => {
+    onSelect(null);
+    setQuery("");
+    setSongs([]);
+    setHasMore(false);
+  };
+
+  if (selectedSong) {
+    const albumCoverUrl =
+      selectedSong.album?.images?.[0]?.url ||
+      selectedSong.album?.images?.[2]?.url;
+
+    return (
+      <div className="w-full flex">
+        <div className="flex items-center gap-3 min-w-0 flex-1 py-3">
+          {albumCoverUrl ? (
+            <img
+              src={albumCoverUrl}
+              alt={selectedSong.album?.name || "Album cover"}
+              className="w-20 h-20 rounded-sm object-cover shrink-0 shadow"
+            />
+          ) : (
+            <div>🎵</div>
+          )}
+
+          <div className="min-w-0 flex-1">
+            <p className="text-lg font-medium text-light truncate">
+              {selectedSong.name}
+            </p>
+            <p className="text-md text-gray mt-0.5 truncate">
+              {selectedSong.artists.map((artist) => artist.name).join(", ")}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleClear}
+          aria-label="Fjern valgt sang"
+          className="shrink-0"
+        >
+          <IoClose size={32} fill="gray" />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -132,9 +188,11 @@ export default function SpotifySongSearch({ onSelect }) {
                 )}
 
                 {/* Titel og Artist */}
-                <div className="flex-1">
-                  <p className="text-md font-medium text-light">{song.name}</p>
-                  <p className="text-sm text-gray mt-0.5">
+                <div className="flex-1 min-w-0">
+                  <p className="text-lg font-medium text-light truncate">
+                    {song.name}
+                  </p>
+                  <p className="text-md text-gray mt-0.5 truncate">
                     {song.artists.map((artist) => artist.name).join(", ")}
                   </p>
                 </div>

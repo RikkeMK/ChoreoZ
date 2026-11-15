@@ -5,6 +5,7 @@ import SpotifySongSearch from "../components/SpotifySongSearch";
 import VideoUpload from "../components/VideoUpload";
 import SelectField from "../components/SelectField";
 import { tempoOptions, zumbaGenreOptions } from "../constants/zumbaData";
+import TextAreaField from "../components/TextAreaField";
 
 export default function UploadPage({
   user,
@@ -112,7 +113,10 @@ export default function UploadPage({
               resetKey={videoResetKey}
             />
 
-            <SpotifySongSearch onSelect={setSelectedSong} />
+            <SpotifySongSearch
+              onSelect={setSelectedSong}
+              selectedSong={selectedSong}
+            />
 
             <SelectField
               label="Genre"
@@ -128,6 +132,13 @@ export default function UploadPage({
               onChange={setTempo}
               options={tempoOptions}
               placeholder="Vælg tempo..."
+            />
+
+            <TextAreaField
+              label="Beskrivelse"
+              value={description}
+              onChange={setDescription}
+              placeholder="Tilføj noter om koreografien, opvarmning, sværhedsgrad..."
             />
           </form>
         </div>
