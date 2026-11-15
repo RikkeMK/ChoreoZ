@@ -2,8 +2,9 @@ import { useEffect, useState, useRef } from "react";
 import SearchInput from "./SearchInput";
 import { supabase } from "../lib/supabaseClient";
 import { IoClose } from "react-icons/io5";
+import { FaTrashCan } from "react-icons/fa6";
 
-export default function SpotifySongSearch({ onSelect, selectedSong }) {
+export default function SpotifySongSearch({ onSelect, selectedSong, label }) {
   const [query, setQuery] = useState("");
   const [songs, setSongs] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -120,7 +121,7 @@ export default function SpotifySongSearch({ onSelect, selectedSong }) {
 
     return (
       <div className="w-full flex">
-        <div className="flex items-center gap-3 min-w-0 flex-1 py-3">
+        <div className="flex items-center gap-3 min-w-0 flex-1 py-2">
           {albumCoverUrl ? (
             <img
               src={albumCoverUrl}
@@ -145,9 +146,9 @@ export default function SpotifySongSearch({ onSelect, selectedSong }) {
           type="button"
           onClick={handleClear}
           aria-label="Fjern valgt sang"
-          className="shrink-0"
+          className="shrink-0 cursor-pointer text-gray"
         >
-          <IoClose size={32} fill="gray" />
+          <FaTrashCan size={20} />
         </button>
       </div>
     );

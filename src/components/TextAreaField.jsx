@@ -3,7 +3,7 @@ export default function TextAreaField({
   value,
   onChange,
   placeholder = "Skriv her...",
-  rows = 4,
+  rows = 3,
   optional = true,
 }) {
   return (

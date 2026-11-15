@@ -14,7 +14,6 @@ export default function UploadPage({
   onOpenAuth,
   onUploadSuccess,
 }) {
-  const [title, setTitle] = useState("");
   const [genre, setGenre] = useState("");
   const [tempo, setTempo] = useState("");
   const [description, setDescription] = useState("");
@@ -26,8 +25,8 @@ export default function UploadPage({
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    if (!videoFile || !title.trim()) {
-      setError("Husk at vælge en video og give den en titel.");
+    if (!videoFile) {
+      setError("Husk at vælge en video.");
       return;
     }
 
@@ -35,12 +34,14 @@ export default function UploadPage({
       setUploading(true);
       setError("");
 
+      const videoTitle = selectedSong ? selectedSong.name : "Koreografi";
+
       // Laver unikt filnavn og upload til Supabase Storage bucket
       const fileExt = videoFile.name.split(".").pop();
       const fileName = `${user.id}-${Date.now()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
-        .from("videos")
+        .from("dance-videos")
         .upload(fileName, videoFile);
 
       if (uploadError) throw uploadError;
@@ -48,17 +49,18 @@ export default function UploadPage({
       // Henter public URL til videoen
       const {
         data: { publicUrl },
-      } = supabase.storage.from("videos").getPublicUrl(fileName);
+      } = supabase.storage.from("dance-videos").getPublicUrl(fileName);
 
       // Gem videoinfo i Supabase tabel
       const { error: dbError } = await supabase.from("videos").insert([
         {
-          title: title.trim(),
+          title: videoTitle,
           description: description.trim(),
+          genre: genre,
+          tempo: tempo,
           video_url: publicUrl,
           user_id: user.id,
           user_email: user.email,
-          song_title: selectedSong ? selectedSong.name : null,
           artist_name: selectedSong
             ? selectedSong.artists.map((a) => a.name).join(", ")
             : null,
@@ -71,7 +73,8 @@ export default function UploadPage({
 
       // Nulstil og send brugeren tilbage til HomePage
       setVideoResetKey((key) => key + 1);
-      setTitle("");
+      setGenre("");
+      setTempo("");
       setDescription("");
       setSelectedSong(null);
       if (onUploadSuccess) onUploadSuccess();
@@ -115,6 +118,7 @@ export default function UploadPage({
             />
 
             <SpotifySongSearch
+              label="Sang"
               onSelect={setSelectedSong}
               selectedSong={selectedSong}
             />
