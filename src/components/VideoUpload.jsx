@@ -3,7 +3,12 @@ import { IoCloudUploadOutline } from "react-icons/io5";
 import { FaTrashCan, FaVideo } from "react-icons/fa6";
 import Button from "./Button";
 
-export default function VideoUpload({ onVideoChange, onError, resetKey = 0 }) {
+export default function VideoUpload({
+  onVideoChange,
+  onError,
+  resetKey = 0,
+  hasError = false,
+}) {
   const [videoFile, setVideoFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const fileInputRef = useRef(null);
@@ -44,8 +49,14 @@ export default function VideoUpload({ onVideoChange, onError, resetKey = 0 }) {
   return (
     <div className="w-full flex flex-col">
       {!previewUrl ? (
-        <div className="flex flex-col items-center justify-center py-6">
-          <div className="relative flex flex-col items-center gap-4 w-full max-w-sm py-6 outline-1 outline-dashed rounded-sm">
+        <div className="flex flex-col items-center justify-center">
+          <div
+            className={`relative flex flex-col items-center gap-4 w-full max-w-sm py-6 mb-2 outline-1 outline-dashed outline-gray rounded-sm ${
+              hasError
+                ? "bg-red-500/10 border-red-500 ring-2 ring-red-500/30 outline-none border"
+                : "border-dark3 border-dashed"
+            }`}
+          >
             <span className="text-gray">
               <IoCloudUploadOutline size={48} />
             </span>
@@ -74,7 +85,7 @@ export default function VideoUpload({ onVideoChange, onError, resetKey = 0 }) {
           />
         </div>
       ) : (
-        <div className="w-full flex flex-col pt-6 pb-2">
+        <div className="w-full flex flex-col">
           {/* Video preview spiller */}
           <div className="relative w-full aspect-video bg-black rounded-sm overflow-hidden border border-dark3">
             <video
@@ -93,7 +104,7 @@ export default function VideoUpload({ onVideoChange, onError, resetKey = 0 }) {
           </div>
 
           {/* Filinfo */}
-          <div className="flex items-center gap-3 px-2 py-2 text-gray">
+          <div className="flex items-center gap-3 px-2 pt-2 text-gray">
             <span className="text-green shrink-0">
               <FaVideo size={18} />
             </span>

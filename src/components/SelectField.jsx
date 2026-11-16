@@ -8,6 +8,7 @@ export default function SelectField({
   onChange,
   options = [],
   placeholder = "Vælg...",
+  hasError = false,
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -17,13 +18,17 @@ export default function SelectField({
   return (
     <div className="flex flex-col w-full relative">
       {label && (
-        <label className="text-light text-lg font-medium py-2">{label}</label>
+        <label className="text-light text-lg font-medium pb-2">{label}</label>
       )}
 
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="w-full bg-dark2 border border-dark3 rounded-sm px-4 py-4 text-lg text-light flex items-center justify-between cursor-pointer focus:outline-none focus:border-green text-left overflow-hidden"
+        className={`w-full rounded-sm px-4 py-4 text-lg text-light flex items-center justify-between cursor-pointer focus:outline-none text-left overflow-hidden border transition-colors ${
+          hasError
+            ? "bg-red-500/10 border-red-500 ring-2 ring-red-500/30"
+            : "bg-dark2 border-dark3 focus:border-green"
+        }`}
       >
         <span
           className={`truncate ${selectedOption ? "text-light" : "text-gray"}`}

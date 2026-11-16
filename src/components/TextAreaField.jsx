@@ -9,7 +9,7 @@ export default function TextAreaField({
   return (
     <div className="flex flex-col w-full">
       {label && (
-        <div className="flex items-center justify-between py-2">
+        <div className="flex items-center justify-between pb-2">
           <label className="text-light text-lg font-medium">{label}</label>
           {optional && (
             <span className="text-sm text-gray font-normal">(Valgfri)</span>

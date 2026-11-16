@@ -1,10 +1,14 @@
 import { useEffect, useState, useRef } from "react";
 import SearchInput from "./SearchInput";
 import { supabase } from "../lib/supabaseClient";
-import { IoClose } from "react-icons/io5";
 import { FaTrashCan } from "react-icons/fa6";
 
-export default function SpotifySongSearch({ onSelect, selectedSong, label }) {
+export default function SpotifySongSearch({
+  onSelect,
+  selectedSong,
+  label,
+  hasError = false,
+}) {
   const [query, setQuery] = useState("");
   const [songs, setSongs] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -121,7 +125,7 @@ export default function SpotifySongSearch({ onSelect, selectedSong, label }) {
 
     return (
       <div className="w-full flex">
-        <div className="flex items-center gap-3 min-w-0 flex-1 py-2">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           {albumCoverUrl ? (
             <img
               src={albumCoverUrl}
@@ -155,20 +159,33 @@ export default function SpotifySongSearch({ onSelect, selectedSong, label }) {
   }
 
   return (
-    <div>
+    <div className="relative">
       <SearchInput
         value={query}
         onChange={setQuery}
         placeholder={"Søg efter sangtitel eller artist"}
+        hasError={hasError}
       />
 
-      {loading && <p>Søger...</p>}
+      {loading && (
+        <p className="text-sm text-gray absolute left-1/2 -translate-x-1/2 z-60">
+          Søger...
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
 
       {songs.length > 0 && (
-        <ul onScroll={handleScroll} className="max-h-80 overflow-y-auto">
+        <ul
+          onScroll={handleScroll}
+          className="max-h-90 mt-2 overflow-y-auto absolute z-50 bg-dark1 w-full scrollbar-none"
+        >
           {songs.map((song) => (
-            <li key={song.id}>
+            <li
+              key={song.id}
+              className={`transition-all duration-200 ${
+                loading ? "blur-[2px] opacity-40 pointer-events-none" : ""
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => handleSelect(song)}
@@ -200,7 +217,11 @@ export default function SpotifySongSearch({ onSelect, selectedSong, label }) {
               </button>
             </li>
           ))}
-          {loadingMore && <li>Indlæser flere sange...</li>}
+          {loadingMore && (
+            <li className="flex justify-center text-sm text-gray">
+              Indlæser flere sange...
+            </li>
+          )}
         </ul>
       )}
     </div>
