@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Header from "../components/Header";
 import SpotifySongSearch from "../components/SpotifySongSearch";
@@ -19,20 +19,55 @@ export default function UploadPage({
   const [description, setDescription] = useState("");
   const [videoFile, setVideoFile] = useState(null);
   const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState("");
   const [selectedSong, setSelectedSong] = useState(null);
   const [videoResetKey, setVideoResetKey] = useState(0);
 
+  const [videoError, setVideoError] = useState(false);
+  const [songError, setSongError] = useState(false);
+  const [genreError, setGenreError] = useState(false);
+  const [tempoError, setTempoError] = useState(false);
+  const [generalError, setGeneralError] = useState("");
+
+  const handleVideoChange = useCallback((file) => {
+    setVideoFile(file);
+    if (file) setVideoError(false);
+  }, []);
+
   const handleUpload = async (e) => {
     e.preventDefault();
+
+    setVideoError(false);
+    setSongError(false);
+    setGenreError(false);
+    setTempoError(false);
+    setGeneralError("");
+
+    let hasError = false;
+
     if (!videoFile) {
-      setError("Husk at vælge en video.");
-      return;
+      setVideoError(true);
+      hasError = true;
     }
+
+    if (!selectedSong) {
+      setSongError(true);
+      hasError = true;
+    }
+
+    if (!genre) {
+      setGenreError(true);
+      hasError = true;
+    }
+
+    if (!tempo) {
+      setTempoError(true);
+      hasError = true;
+    }
+
+    if (hasError) return;
 
     try {
       setUploading(true);
-      setError("");
 
       const videoTitle = selectedSong ? selectedSong.name : "Koreografi";
 
@@ -79,7 +114,9 @@ export default function UploadPage({
       setSelectedSong(null);
       if (onUploadSuccess) onUploadSuccess();
     } catch (error) {
-      setError(error.message || "Noget gik galt under upload. Prøv igen.");
+      setGeneralError(
+        error.message || "Noget gik galt under upload. Prøv igen.",
+      );
     } finally {
       setUploading(false);
     }
@@ -110,33 +147,52 @@ export default function UploadPage({
 
       <main>
         <div className="flex flex-col gap-1 w-full max-w-sm mx-auto">
-          <form onSubmit={handleUpload}>
+          {generalError && (
+            <div className="bg-red-500/10 border border-red-500 text-red-400 p-3 rounded-lg text-sm mb-4">
+              {generalError}
+            </div>
+          )}
+
+          <form onSubmit={handleUpload} className="flex flex-col gap-4">
             <VideoUpload
-              onVideoChange={setVideoFile}
-              onError={setError}
+              onVideoChange={handleVideoChange}
+              onError={setGeneralError}
               resetKey={videoResetKey}
+              hasError={videoError}
             />
 
             <SpotifySongSearch
               label="Sang"
-              onSelect={setSelectedSong}
+              onSelect={(song) => {
+                setSelectedSong(song);
+                if (song) setSongError(false);
+              }}
               selectedSong={selectedSong}
+              hasError={songError}
             />
 
             <SelectField
               label="Genre"
               value={genre}
-              onChange={setGenre}
+              onChange={(val) => {
+                setGenre(val);
+                if (val) setGenreError(false);
+              }}
               options={zumbaGenreOptions}
               placeholder="Vælg genre..."
+              hasError={genreError}
             />
 
             <SelectField
               label="Tempo"
               value={tempo}
-              onChange={setTempo}
+              onChange={(val) => {
+                setTempo(val);
+                if (val) setTempoError(false);
+              }}
               options={tempoOptions}
               placeholder="Vælg tempo..."
+              hasError={tempoError}
             />
 
             <TextAreaField
@@ -146,7 +202,7 @@ export default function UploadPage({
               placeholder="Tilføj noter om koreografien, opvarmning, sværhedsgrad..."
             />
 
-            <Button type="submit" disabled={uploading} className="mt-6">
+            <Button type="submit" disabled={uploading} className="mt-2">
               {uploading ? "Uploader video..." : "Upload video"}
             </Button>
           </form>

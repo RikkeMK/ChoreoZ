@@ -4,7 +4,7 @@ import logo from "../assets/logo.svg";
 
 export default function Header({ showLogo = false, title, onBack }) {
   return (
-    <header className="pt-5">
+    <header className="py-6">
       {/* Hvis der er en tilbage-knap eller titel på en underside */}
       {onBack ? (
         <div className="relative flex items-center justify-center w-full max-w-sm mx-auto">
