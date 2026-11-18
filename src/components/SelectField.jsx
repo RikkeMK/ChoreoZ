@@ -9,11 +9,39 @@ export default function SelectField({
   options = [],
   placeholder = "Vælg...",
   hasError = false,
+  multiple = false,
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
-  // Find den option der passer til den valgte værdi
-  const selectedOption = options.find((opt) => opt.value === value);
+  let selectedValues = placeholder;
+  if (multiple) {
+    if (Array.isArray(value) && value.length > 0) {
+      const selectedLabels = options
+        .filter((opt) => value.includes(opt.value))
+        .map((opt) => opt.label);
+      selectedValues = selectedLabels.join(", ");
+    }
+  } else {
+    const selectedOption = options.find((option) => option.value === value);
+    if (selectedOption) {
+      selectedValues = selectedOption.label;
+    }
+  }
+
+  const handleSelect = (optionValue) => {
+    if (multiple) {
+      if (value.includes(optionValue)) {
+        onChange(value.filter((v) => v !== optionValue));
+      } else {
+        onChange([...value, optionValue]);
+      }
+    } else {
+      onChange(optionValue);
+      setIsOpen(false);
+    }
+  };
+
+  const hasSelection = multiple ? value.length > 0 : Boolean(value);
 
   return (
     <div className="flex flex-col w-full relative">
@@ -31,9 +59,9 @@ export default function SelectField({
         }`}
       >
         <span
-          className={`truncate ${selectedOption ? "text-light" : "text-gray"}`}
+          className={`truncate ${selectedValues ? "text-light" : "text-gray"}`}
         >
-          {selectedOption ? selectedOption.label : placeholder}
+          {selectedValues}
         </span>
 
         <span className="text-gray shrink-0 ml-2">
@@ -64,24 +92,30 @@ export default function SelectField({
 
             {/* Options */}
             <ul className="overflow-y-auto divide-y divide-dark3 scrollbar-none">
-              {options.map((option) => (
-                <li key={option.value}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onChange(option.value);
-                      setIsOpen(false);
-                    }}
-                    className={`w-full py-4 px-3 text-lg transition flex items-center justify-between ${
-                      value === option.value
-                        ? "bg-dark3 text-green font-medium"
-                        : "text-light hover:bg-dark3/60"
-                    }`}
-                  >
-                    <span className="truncate">{option.label}</span>
-                  </button>
-                </li>
-              ))}
+              {options.map((option) => {
+                const isSelected = multiple
+                  ? value.includes(option.value)
+                  : value === option.value;
+
+                return (
+                  <li key={option.value}>
+                    <button
+                      type="button"
+                      onClick={() => handleSelect(option.value)}
+                      className={`w-full py-4 px-3 text-lg transition flex items-center justify-between cursor-pointer ${
+                        isSelected
+                          ? "bg-dark3 text-green font-medium"
+                          : "text-light hover:bg-dark3/60"
+                      }`}
+                    >
+                      <span className="truncate">{option.label}</span>
+                      {multiple && isSelected && (
+                        <span className="text-green font-bold text-xl">✓</span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
