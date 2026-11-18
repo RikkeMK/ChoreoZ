@@ -15,7 +15,7 @@ export const zumbaGenreOptions = [
 ];
 
 export const tempoOptions = [
-  { value: "slow", label: "Rolig" },
-  { value: "medium", label: "Middeltempo" },
-  { value: "fast", label: "Høj puls" },
+  { value: "rolig", label: "Rolig" },
+  { value: "middeltempo", label: "Middeltempo" },
+  { value: "høj puls", label: "Høj puls" },
 ];
