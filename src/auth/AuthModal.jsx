@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
-import { IoClose } from "react-icons/io5";
 import Button from "../components/Button";
 
 export default function AuthModal({ initialOpen = false, onClose }) {

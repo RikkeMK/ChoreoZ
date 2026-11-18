@@ -181,6 +181,7 @@ export default function UploadPage({
               options={zumbaGenreOptions}
               placeholder="Vælg genre..."
               hasError={genreError}
+              multiple={false}
             />
 
             <SelectField
@@ -193,6 +194,7 @@ export default function UploadPage({
               options={tempoOptions}
               placeholder="Vælg tempo..."
               hasError={tempoError}
+              multiple={false}
             />
 
             <TextAreaField
