@@ -104,13 +104,13 @@ export default function SelectField({
                       onClick={() => handleSelect(option.value)}
                       className={`w-full py-4 px-3 text-lg transition flex items-center justify-between cursor-pointer ${
                         isSelected
-                          ? "bg-dark3 text-green font-medium"
-                          : "text-light hover:bg-dark3/60"
+                          ? "bg-dark3 text-green font-semibold"
+                          : "text-light font-medium hover:bg-dark3/60"
                       }`}
                     >
                       <span className="truncate">{option.label}</span>
                       {multiple && isSelected && (
-                        <span className="text-green font-bold text-xl">✓</span>
+                        <span className="text-green text-lg">✓</span>
                       )}
                     </button>
                   </li>

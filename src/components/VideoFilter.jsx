@@ -1,5 +1,6 @@
 import { IoClose } from "react-icons/io5";
 import SelectField from "./SelectField";
+import Button from "./Button";
 
 export default function VideoFilter({
   isOpen,
@@ -26,14 +27,26 @@ export default function VideoFilter({
           <h3 className="text-xl font-semibold text-light">
             Filtrer resultater
           </h3>
-          <button
+          {/* <button
             type="button"
             onClick={onClose}
             aria-label="Luk"
             className="text-gray"
           >
             <IoClose size={32} />
-          </button>
+          </button> */}
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedGenre([]);
+                setSelectedTempo([]);
+              }}
+              className="text-md text-gray whitespace-nowrap"
+            >
+              Nulstil filtre
+            </button>
+          )}
         </div>
 
         {/* Filtre */}
@@ -57,17 +70,14 @@ export default function VideoFilter({
           />
         </div>
 
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedGenre("");
-              setSelectedTempo("");
-            }}
-          >
-            Nulstil filtre
-          </button>
-        )}
+        <Button
+          type="submit"
+          variant="primary"
+          onClick={onClose}
+          className="mt-2"
+        >
+          Vis resultater
+        </Button>
       </div>
     </div>
   );

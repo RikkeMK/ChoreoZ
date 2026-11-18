@@ -22,16 +22,12 @@ export default function MediaCard({
         )}
 
         {/* Tags */}
-        <div className="absolute top-1 left-1 flex flex-col items-start gap-1 capitalize">
+        <div className="absolute top-1 left-1 flex flex-col items-start gap-1 capitalize text-light text-sm font-semibold">
           {genre && (
-            <span className="w-fit bg-dark3 text-light text-xs font-semibold px-1.5 py-0.5 rounded-xl">
-              {genre}
-            </span>
+            <span className=" bg-dark3 px-1.5 py-0.5 rounded-xl">{genre}</span>
           )}
           {tempo && (
-            <span className="w-fit bg-dark3 text-light text-xs font-semibold px-1.5 py-0.5 rounded-xl">
-              {tempo}
-            </span>
+            <span className=" bg-dark3 px-1.5 py-0.5 rounded-xl">{tempo}</span>
           )}
         </div>
 

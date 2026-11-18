@@ -7,13 +7,14 @@ import SearchInput from "../components/SearchInput";
 import VideoFilter from "../components/VideoFilter";
 import { TbAdjustmentsHorizontal } from "react-icons/tb";
 import { tempoOptions, zumbaGenreOptions } from "../constants/zumbaData";
+import FilterPills from "../components/FilterPills";
 
 export default function HomePage() {
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedGenre, setSelectedGenre] = useState("");
-  const [selectedTempo, setSelectedTempo] = useState("");
+  const [selectedGenre, setSelectedGenre] = useState([]);
+  const [selectedTempo, setSelectedTempo] = useState([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   useEffect(() => {
@@ -66,25 +67,35 @@ export default function HomePage() {
     <div className="min-h-screen bg-dark1 text-light flex flex-col">
       <Header showLogo={true} />
 
-      <main className="flex-1 p-4 md:p-6 flex flex-col gap-6 max-w-7xl mx-auto w-full">
-        <div className="flex items-center justify-between">
-          <SearchInput
-            placeholder={"Søg efter danse..."}
-            value={searchQuery}
-            onChange={(eOrVal) => {
-              const value =
-                typeof eOrVal === "string" ? eOrVal : eOrVal.target.value;
-              setSearchQuery(value);
-            }}
+      <main className="flex-1 p-4 md:p-6 flex flex-col gap-3 mx-auto w-full">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <SearchInput
+              placeholder={"Søg efter danse..."}
+              value={searchQuery}
+              onChange={(eOrVal) => {
+                const value =
+                  typeof eOrVal === "string" ? eOrVal : eOrVal.target.value;
+                setSearchQuery(value);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => setIsFilterOpen(!isFilterOpen)}
+              aria-label="Åbn filtre"
+              className="bg-dark2 border border-dark3 text-green p-3 rounded-sm"
+            >
+              <TbAdjustmentsHorizontal size={32} />
+            </button>
+          </div>
+
+          <FilterPills
+            videos={videos}
+            selectedGenre={selectedGenre}
+            setSelectedGenre={setSelectedGenre}
+            selectedTempo={selectedTempo}
+            setSelectedTempo={setSelectedTempo}
           />
-          <button
-            type="button"
-            onClick={() => setIsFilterOpen(!isFilterOpen)}
-            aria-label="Åbn filtre"
-            className="bg-dark2 border border-dark3 text-green p-3 rounded-sm"
-          >
-            <TbAdjustmentsHorizontal size={32} />
-          </button>
         </div>
 
         {/* Filtermodul */}
@@ -109,7 +120,7 @@ export default function HomePage() {
         {loading ? (
           <div className="text-center text-gray py-10">Henter videoer...</div>
         ) : filteredVideos.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-x-3.5 gap-y-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-6">
             {filteredVideos.map((item) => (
               <MediaCard
                 key={item.id}
