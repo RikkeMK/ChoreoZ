@@ -1,6 +1,8 @@
 import { FaHeart, FaRegHeart } from "react-icons/fa6";
+import { useNavigate } from "react-router-dom";
 
 export default function MediaCard({
+  id,
   videoUrl,
   imageUrl,
   title,
@@ -8,9 +10,21 @@ export default function MediaCard({
   genre,
   tempo,
   isLiked = false,
+  onLikeClick,
 }) {
+  const navigate = useNavigate();
+
+  const handleCardClick = () => {
+    if (id) {
+      navigate(`/video/${id}`);
+    }
+  };
+
   return (
-    <div className="w-full bg-dark2 border border-dark3 rounded-sm">
+    <div
+      onClick={handleCardClick}
+      className="w-full bg-dark2 border border-dark3 rounded-sm"
+    >
       <div className="relative">
         {videoUrl ? (
           <video
@@ -34,6 +48,10 @@ export default function MediaCard({
         {/* LikeButton */}
         <button
           type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (onLikeClick) onLikeClick();
+          }}
           className="absolute top-1 right-1 p-2 text-green bg-dark3 rounded-full"
         >
           {isLiked ? <FaHeart size={32} /> : <FaRegHeart size={32} />}
