@@ -1,4 +1,4 @@
-import { FaHeart, FaRegHeart } from "react-icons/fa6";
+import { IoHeart, IoHeartOutline } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 
 export default function MediaCard({
@@ -54,7 +54,7 @@ export default function MediaCard({
           }}
           className="absolute top-1 right-1 p-2 text-green bg-dark3 rounded-full"
         >
-          {isLiked ? <FaHeart size={32} /> : <FaRegHeart size={32} />}
+          {isLiked ? <IoHeart size={32} /> : <IoHeartOutline size={32} />}
         </button>
 
         {/* Sang info */}

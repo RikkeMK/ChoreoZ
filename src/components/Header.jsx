@@ -1,5 +1,4 @@
 import { FaArrowLeft } from "react-icons/fa6";
-import { NavLink } from "react-router-dom";
 import logo from "../assets/logo.svg";
 
 export default function Header({ showLogo = false, title, onBack }) {
@@ -27,14 +26,6 @@ export default function Header({ showLogo = false, title, onBack }) {
         <div className="flex items-center justify-center">
           <img src={logo} alt="ChoreoZ Logo" className="w-22.5 h-auto" />
         </div>
-      )}
-
-      {showLogo && (
-        <nav className="flex justify-center gap-4 mt-4" aria-label="Hovedmenu">
-          <NavLink to="/">Videoarkiv</NavLink>
-          <NavLink to="/upload">Upload</NavLink>
-          <NavLink to="/profile">Profil</NavLink>
-        </nav>
       )}
     </header>
   );

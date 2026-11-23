@@ -7,6 +7,7 @@ import HomePage from "./pages/HomePage";
 import ProfilePage from "./pages/ProfilePage";
 import UploadPage from "./pages/UploadPage";
 import VideoPage from "./pages/VideoPage";
+import BottomNav from "./components/BottomNav";
 
 export default function App() {
   const [openAuthOnStart, setOpenAuthOnStart] = useState(false);
@@ -28,7 +29,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-dark1 font-sans text-light">
+    <div className="min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom))] bg-dark1 font-sans text-light">
       <AccessGate onUnlock={() => setOpenAuthOnStart(true)}>
         <div>
           <Routes>
@@ -65,6 +66,7 @@ export default function App() {
             onClose={() => setOpenAuthOnStart(false)}
           />
         </div>
+        <BottomNav />
       </AccessGate>
     </div>
   );

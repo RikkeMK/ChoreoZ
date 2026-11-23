@@ -204,7 +204,7 @@ export default function UploadPage({
               placeholder="Tilføj noter om koreografien, opvarmning, sværhedsgrad..."
             />
 
-            <Button type="submit" disabled={uploading} className="mt-2">
+            <Button type="submit" disabled={uploading}>
               {uploading ? "Uploader video..." : "Upload video"}
             </Button>
           </form>
