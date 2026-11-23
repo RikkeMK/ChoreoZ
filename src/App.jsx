@@ -6,6 +6,7 @@ import { supabase } from "./lib/supabaseClient";
 import HomePage from "./pages/HomePage";
 import ProfilePage from "./pages/ProfilePage";
 import UploadPage from "./pages/UploadPage";
+import VideoPage from "./pages/VideoPage";
 
 export default function App() {
   const [openAuthOnStart, setOpenAuthOnStart] = useState(false);
@@ -32,6 +33,10 @@ export default function App() {
         <div>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route
+              path="/video/:id"
+              element={<VideoPage onBack={() => navigate("/")} />}
+            />
             <Route
               path="/upload"
               element={

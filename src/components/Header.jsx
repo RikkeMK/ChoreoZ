@@ -12,7 +12,11 @@ export default function Header({ showLogo = false, title, onBack }) {
             <FaArrowLeft size={24} />
           </button>
           {/* Titel hvis det er en underside, ellers tom plads */}
-          {title ? <h1 className="text-xl font-bold">{title}</h1> : <div />}
+          {title ? (
+            <h1 className="text-xl font-bold truncate px-20">{title}</h1>
+          ) : (
+            <div />
+          )}
         </div>
       ) : (
         <div />
