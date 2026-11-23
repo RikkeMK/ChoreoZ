@@ -127,7 +127,7 @@ export default function UploadPage({
     return (
       <div>
         <Header onBack={onBack} title={"Upload video"} />
-        <div>
+        <div className="px-4 sm:px-6 mx-auto w-full max-w-sm sm:max-w-md">
           <div>
             <h2>Log ind for at uploade</h2>
             <p>
@@ -145,7 +145,7 @@ export default function UploadPage({
     <div>
       <Header onBack={onBack} title={"Upload video"} />
 
-      <main>
+      <main className="w-full px-4 sm:px-6">
         <div className="flex flex-col gap-1 w-full max-w-sm mx-auto">
           {generalError && (
             <div className="bg-red-500/10 border border-red-500 text-red-400 p-3 rounded-lg text-sm mb-4">
@@ -171,31 +171,33 @@ export default function UploadPage({
               hasError={songError}
             />
 
-            <SelectField
-              label="Genre"
-              value={genre}
-              onChange={(val) => {
-                setGenre(val);
-                if (val) setGenreError(false);
-              }}
-              options={zumbaGenreOptions}
-              placeholder="Vælg genre..."
-              hasError={genreError}
-              multiple={false}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <SelectField
+                label="Genre"
+                value={genre}
+                onChange={(val) => {
+                  setGenre(val);
+                  if (val) setGenreError(false);
+                }}
+                options={zumbaGenreOptions}
+                placeholder="Vælg genre..."
+                hasError={genreError}
+                multiple={false}
+              />
 
-            <SelectField
-              label="Tempo"
-              value={tempo}
-              onChange={(val) => {
-                setTempo(val);
-                if (val) setTempoError(false);
-              }}
-              options={tempoOptions}
-              placeholder="Vælg tempo..."
-              hasError={tempoError}
-              multiple={false}
-            />
+              <SelectField
+                label="Tempo"
+                value={tempo}
+                onChange={(val) => {
+                  setTempo(val);
+                  if (val) setTempoError(false);
+                }}
+                options={tempoOptions}
+                placeholder="Vælg tempo..."
+                hasError={tempoError}
+                multiple={false}
+              />
+            </div>
 
             <TextAreaField
               label="Beskrivelse"

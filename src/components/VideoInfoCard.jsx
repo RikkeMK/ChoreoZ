@@ -123,17 +123,17 @@ export default function VideoInfoCard({
         </div>
 
         {description && <p>{description}</p>}
-      </div>
 
-      <div className="fixed left-0 right-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 px-6">
-        <Button
-          variant="primary"
-          onClick={handleOpenSpotify}
-          disabled={!resolvedSpotifyUrl}
-        >
-          <FaSpotify size={24} />
-          <span>Afspil sang på Spotify</span>
-        </Button>
+        <div className="md:relative fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] left-0 right-0 md:bottom-auto md:left-auto md:right-auto md:px-0 z-10 px-6">
+          <Button
+            variant="primary"
+            onClick={handleOpenSpotify}
+            disabled={!resolvedSpotifyUrl}
+          >
+            <FaSpotify size={24} />
+            <span>Afspil sang på Spotify</span>
+          </Button>
+        </div>
       </div>
     </div>
   );

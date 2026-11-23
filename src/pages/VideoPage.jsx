@@ -71,7 +71,7 @@ export default function VideoPage({ onBack }) {
 
   return (
     <div>
-      <Header onBack={onBack} title={video.title} />
+      <Header onBack={onBack} showLogo={true} />
 
       <main>
         <div>
