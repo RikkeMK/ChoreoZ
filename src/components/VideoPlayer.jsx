@@ -29,6 +29,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPortrait, setIsPortrait] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  const [controlsActivity, setControlsActivity] = useState(0);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -48,13 +49,15 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
   useEffect(() => {
     if (!isPlaying) return;
 
-    const hideControlsTimeout = setTimeout(
-      () => setShowControls(false),
-      3000,
-    );
+    const hideControlsTimeout = setTimeout(() => setShowControls(false), 3000);
 
     return () => clearTimeout(hideControlsTimeout);
-  }, [isPlaying, showControls]);
+  }, [isPlaying, controlsActivity]);
+
+  const resetControlsFade = () => {
+    setShowControls(true);
+    setControlsActivity((activity) => activity + 1);
+  };
 
   const togglePlay = (e) => {
     e?.stopPropagation();
@@ -157,8 +160,9 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
   const handlePlayerClick = () => {
     if (isPlaying) {
       setShowControls((prev) => !prev);
+      setControlsActivity((activity) => activity + 1);
     } else {
-      setShowControls(true);
+      resetControlsFade();
     }
   };
 
@@ -221,6 +225,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
         poster={imageUrl}
         playsInline
         preload="metadata"
+        onClick={togglePlay}
         onPlay={() => {
           setIsPlaying(true);
           setShowControls(true);
@@ -238,16 +243,20 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
           setIsPortrait(video.videoHeight > video.videoWidth);
         }}
         className={`w-full ${
-          isFullscreen ? "h-full object-contain" : "aspect-video"
+          isFullscreen ? "h-full object-contain" : "aspect-video object-cover"
         } ${isMirrored ? "-scale-x-100" : ""}`}
       />
       <div
-        onClick={(e) => e.stopPropagation()}
+        onClickCapture={resetControlsFade}
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
         className={`transition-opacity duration-300 ${
           showControls ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-          {/* Topbjælke */}
+        {/* Topbjælke */}
+        {(isPlaying || isFullscreen) && (
           <div className="absolute top-1 right-1 flex gap-3">
             <button
               type="button"
@@ -288,78 +297,79 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
               )}
             </div>
           </div>
+        )}
 
-          {/* Midterbjælke */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-6">
+        {/* Midterbjælke */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-6">
+          <button
+            type="button"
+            onClick={(e) => skipBy(e, -10)}
+            aria-label="Spol 10 sekunder tilbage"
+            className="text-md p-3 bg-dark3 rounded-full aspect-square"
+          >
+            -10
+          </button>
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={isPlaying ? "Sæt på pause" : "Afspil"}
+            className="flex items-center justify-center aspect-square p-3 bg-dark3 rounded-full"
+          >
+            {isPlaying ? (
+              <IoPause size={40} />
+            ) : (
+              <IoPlay size={40} className="" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={(e) => skipBy(e, +10)}
+            aria-label="Spol 10 sekunder frem"
+            className="text-md p-3 bg-dark3 rounded-full aspect-square"
+          >
+            +10
+          </button>
+        </div>
+
+        {/* Bundbjælke */}
+        <div className="absolute bottom-0 w-full px-4">
+          <div className="flex justify-between items-end">
+            <span
+              className={`filter-[drop-shadow(0_2px_2px_rgba(0,0,0,0.9))] font-medium`}
+            >
+              {formatTime(currentTime)} / {formatTime(duration)}
+            </span>
+
             <button
               type="button"
-              onClick={(e) => skipBy(e, -10)}
-              aria-label="Spol 10 sekunder tilbage"
-              className="text-md p-3 bg-dark3 rounded-full aspect-square"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Afslut fuldskærm" : "Fuldskærm"}
             >
-              -10
-            </button>
-            <button
-              type="button"
-              onClick={togglePlay}
-              aria-label={isPlaying ? "Sæt på pause" : "Afspil"}
-              className="flex items-center justify-center aspect-square p-3 bg-dark3 rounded-full"
-            >
-              {isPlaying ? (
-                <IoPause size={40} />
+              {isFullscreen ? (
+                <RxExitFullScreen
+                  size={32}
+                  className={`filter-[drop-shadow(0_2px_2px_rgba(0,0,0,0.9))]`}
+                />
               ) : (
-                <IoPlay size={40} className="" />
+                <RxEnterFullScreen
+                  size={32}
+                  className={`filter-[drop-shadow(0_2px_2px_rgba(0,0,0,0.9))]`}
+                />
               )}
             </button>
-            <button
-              type="button"
-              onClick={(e) => skipBy(e, +10)}
-              aria-label="Spol 10 sekunder frem"
-              className="text-md p-3 bg-dark3 rounded-full aspect-square"
-            >
-              +10
-            </button>
           </div>
 
-          {/* Bundbjælke */}
-          <div className="absolute bottom-0 w-full px-4">
-            <div className="flex justify-between items-end">
-              <span
-                className={`filter-[drop-shadow(0_2px_2px_rgba(0,0,0,0.9))] font-medium`}
-              >
-                {formatTime(currentTime)} / {formatTime(duration)}
-              </span>
-
-              <button
-                type="button"
-                onClick={toggleFullscreen}
-                aria-label={isFullscreen ? "Afslut fuldskærm" : "Fuldskærm"}
-              >
-                {isFullscreen ? (
-                  <RxExitFullScreen
-                    size={32}
-                    className={`filter-[drop-shadow(0_2px_2px_rgba(0,0,0,0.9))]`}
-                  />
-                ) : (
-                  <RxEnterFullScreen
-                    size={32}
-                    className={`filter-[drop-shadow(0_2px_2px_rgba(0,0,0,0.9))]`}
-                  />
-                )}
-              </button>
-            </div>
-
-            <input
-              type="range"
-              min={0}
-              max={duration || 0}
-              step={0.1}
-              value={Math.min(currentTime, duration || 0)}
-              onChange={handleSeek}
-              aria-label="Tidslinje"
-              className="w-full accent-green"
-            />
-          </div>
+          <input
+            type="range"
+            min={0}
+            max={duration || 0}
+            step={0.1}
+            value={Math.min(currentTime, duration || 0)}
+            onChange={handleSeek}
+            aria-label="Tidslinje"
+            className="w-full accent-green"
+          />
+        </div>
       </div>
     </div>
   );

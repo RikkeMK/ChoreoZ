@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
 import Header from "../components/Header";
 import VideoPlayer from "../components/VideoPlayer";
+import VideoInfoCard from "../components/VideoInfoCard";
 
 export default function VideoPage({ onBack }) {
   const { id } = useParams();
@@ -75,6 +76,9 @@ export default function VideoPage({ onBack }) {
       <main>
         <div>
           <VideoPlayer videoUrl={video.video_url} imageUrl={video.cover_url} />
+        </div>
+        <div className="p-6">
+          <VideoInfoCard video={video} />
         </div>
       </main>
     </div>

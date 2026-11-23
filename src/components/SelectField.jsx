@@ -52,7 +52,7 @@ export default function SelectField({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`w-full rounded-sm px-4 py-4 text-lg text-light flex items-center justify-between cursor-pointer focus:outline-none text-left overflow-hidden border transition-colors ${
+        className={`w-full rounded-sm px-4 py-4 text-md text-light flex items-center justify-between cursor-pointer focus:outline-none text-left overflow-hidden border transition-colors ${
           hasError
             ? "bg-red-500/10 border-red-500 ring-2 ring-red-500/30"
             : "bg-dark2 border-dark3 focus:border-green"
