@@ -67,7 +67,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-dark1 text-light flex flex-col">
       <Header showLogo={true} />
 
-      <main className="flex-1 p-4 md:p-6 flex flex-col gap-3 mx-auto w-full">
+      <main className="flex-1 px-4 md:px-6 flex flex-col gap-3 mx-auto w-full">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-3">
             <SearchInput

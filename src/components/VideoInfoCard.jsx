@@ -125,7 +125,7 @@ export default function VideoInfoCard({
         {description && <p>{description}</p>}
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-10 px-6 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <div className="fixed left-0 right-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 px-6">
         <Button
           variant="primary"
           onClick={handleOpenSpotify}

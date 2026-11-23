@@ -27,14 +27,14 @@ export default function VideoFilter({
           <h3 className="text-xl font-semibold text-light">
             Filtrer resultater
           </h3>
-          {/* <button
+          <button
             type="button"
             onClick={onClose}
             aria-label="Luk"
             className="text-gray"
           >
             <IoClose size={32} />
-          </button> */}
+          </button>
           {hasActiveFilters && (
             <button
               type="button"
