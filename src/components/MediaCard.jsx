@@ -10,7 +10,7 @@ export default function MediaCard({
   genre,
   tempo,
   isLiked = false,
-  onLikeClick,
+  onToggleLike,
 }) {
   const navigate = useNavigate();
 
@@ -32,7 +32,13 @@ export default function MediaCard({
             className="rounded-t-sm w-full h-37 object-cover"
           />
         ) : (
-          imageUrl(<img src={imageUrl} alt={title} />)
+          imageUrl && (
+            <img
+              src={imageUrl}
+              alt={title}
+              className="rounded-t-sm w-full h-37 object-cover"
+            />
+          )
         )}
 
         {/* Tags */}
@@ -50,7 +56,7 @@ export default function MediaCard({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            if (onLikeClick) onLikeClick();
+            if (onToggleLike) onToggleLike();
           }}
           className="absolute top-1 right-1 p-2 text-green bg-dark3 rounded-full"
         >

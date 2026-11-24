@@ -8,8 +8,11 @@ import VideoFilter from "../components/VideoFilter";
 import { TbAdjustmentsHorizontal } from "react-icons/tb";
 import { tempoOptions, zumbaGenreOptions } from "../constants/zumbaData";
 import FilterPills from "../components/FilterPills";
+import { useFavorites } from "../context/FavoritesContext";
 
 export default function HomePage() {
+  const { isFavorite, toggleFavorite } = useFavorites();
+
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -111,8 +114,8 @@ export default function HomePage() {
             selectedTempo={selectedTempo}
             setSelectedTempo={setSelectedTempo}
             onReset={() => {
-              setSelectedGenre("");
-              setSelectedTempo("");
+              setSelectedGenre([]);
+              setSelectedTempo([]);
             }}
           />
         </div>
@@ -131,8 +134,8 @@ export default function HomePage() {
                 artist={item.artist_name || item.artist || "Ukendt artist"}
                 genre={item.genre}
                 tempo={item.tempo}
-                isLiked={false}
-                onLikeClick={() => console.log("Liked video:", item.id)}
+                isLiked={isFavorite(item.id)}
+                onToggleLike={() => toggleFavorite(item.id)}
               />
             ))}
           </div>

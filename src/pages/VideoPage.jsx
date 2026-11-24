@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
 import Header from "../components/Header";
 import VideoPlayer from "../components/VideoPlayer";
 import VideoInfoCard from "../components/VideoInfoCard";
+import { useFavorites } from "../context/FavoritesContext";
 
 export default function VideoPage({ onBack }) {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const [video, setVideo] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [isLiked, setIsLiked] = useState(false);
 
   useEffect(() => {
     async function fetchVideoAndViews() {
@@ -78,7 +78,11 @@ export default function VideoPage({ onBack }) {
           <VideoPlayer videoUrl={video.video_url} imageUrl={video.cover_url} />
         </div>
         <div className="px-6 pt-4">
-          <VideoInfoCard video={video} />
+          <VideoInfoCard
+            video={video}
+            isLiked={isFavorite(video.id)}
+            onToggleLike={() => toggleFavorite(video.id)}
+          />
         </div>
       </main>
     </div>
