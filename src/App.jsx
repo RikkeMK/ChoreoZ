@@ -8,6 +8,8 @@ import ProfilePage from "./pages/ProfilePage";
 import UploadPage from "./pages/UploadPage";
 import VideoPage from "./pages/VideoPage";
 import BottomNav from "./components/BottomNav";
+import { FavoritesProvider } from "./context/FavoritesContext";
+import FavoritesPage from "./pages/FavoritesPage";
 
 export default function App() {
   const [openAuthOnStart, setOpenAuthOnStart] = useState(false);
@@ -31,42 +33,45 @@ export default function App() {
   return (
     <div>
       <AccessGate onUnlock={() => setOpenAuthOnStart(true)}>
-        <div className="min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom))] bg-dark1 font-sans text-light">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route
-              path="/video/:id"
-              element={<VideoPage onBack={() => navigate("/")} />}
-            />
-            <Route
-              path="/upload"
-              element={
-                <UploadPage
-                  user={user}
-                  onBack={() => navigate("/")}
-                  onOpenAuth={() => setOpenAuthOnStart(true)}
-                  onUploadSuccess={() => navigate("/")}
-                />
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProfilePage
-                  user={user}
-                  onBack={() => navigate("/")}
-                  onOpenAuth={() => setOpenAuthOnStart(true)}
-                />
-              }
-            />
-          </Routes>
+        <FavoritesProvider onOpenAuth={() => setOpenAuthOnStart(true)}>
+          <div className="min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom))] bg-dark1 font-sans text-light">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route
+                path="/video/:id"
+                element={<VideoPage onBack={() => navigate("/")} />}
+              />
+              <Route path="/favorites" element={<FavoritesPage />} />
+              <Route
+                path="/upload"
+                element={
+                  <UploadPage
+                    user={user}
+                    onBack={() => navigate("/")}
+                    onOpenAuth={() => setOpenAuthOnStart(true)}
+                    onUploadSuccess={() => navigate("/")}
+                  />
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <ProfilePage
+                    user={user}
+                    onBack={() => navigate("/")}
+                    onOpenAuth={() => setOpenAuthOnStart(true)}
+                  />
+                }
+              />
+            </Routes>
 
-          <AuthModal
-            initialOpen={openAuthOnStart}
-            onClose={() => setOpenAuthOnStart(false)}
-          />
-        </div>
-        <BottomNav />
+            <AuthModal
+              initialOpen={openAuthOnStart}
+              onClose={() => setOpenAuthOnStart(false)}
+            />
+          </div>
+          <BottomNav />
+        </FavoritesProvider>
       </AccessGate>
     </div>
   );

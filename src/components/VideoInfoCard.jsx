@@ -1,11 +1,11 @@
-import {
-  FaBookmark,
-  FaHeart,
-  FaRegBookmark,
-  FaRegHeart,
-  FaSpotify,
-} from "react-icons/fa6";
+import { FaSpotify } from "react-icons/fa6";
 import Button from "./Button";
+import {
+  IoBookmark,
+  IoBookmarkOutline,
+  IoHeart,
+  IoHeartOutline,
+} from "react-icons/io5";
 
 function toSpotifyUri(url) {
   if (!url) return null;
@@ -101,9 +101,9 @@ export default function VideoInfoCard({
               className="p-1"
             >
               {isLiked ? (
-                <FaHeart size={32} className="text-green" />
+                <IoHeart size={32} className="text-green" />
               ) : (
-                <FaRegHeart size={32} className="text-gray" />
+                <IoHeartOutline size={32} className="text-gray" />
               )}
             </button>
 
@@ -114,9 +114,9 @@ export default function VideoInfoCard({
               className="p-1"
             >
               {isSaved ? (
-                <FaBookmark size={32} className="text-green" />
+                <IoBookmark size={32} className="text-green" />
               ) : (
-                <FaRegBookmark size={32} className="text-gray" />
+                <IoBookmarkOutline size={32} className="text-gray" />
               )}
             </button>
           </div>
