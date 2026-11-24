@@ -41,7 +41,16 @@ export default function App() {
                 path="/video/:id"
                 element={<VideoPage onBack={() => navigate("/")} />}
               />
-              <Route path="/favorites" element={<FavoritesPage />} />
+              <Route
+                path="/favorites"
+                element={
+                  <FavoritesPage
+                    user={user}
+                    onBack={() => navigate("/")}
+                    onOpenAuth={() => setOpenAuthOnStart(true)}
+                  />
+                }
+              />
               <Route
                 path="/upload"
                 element={
