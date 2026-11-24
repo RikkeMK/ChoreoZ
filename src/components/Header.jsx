@@ -3,7 +3,7 @@ import logo from "../assets/logo.svg";
 
 export default function Header({ showLogo = false, title, onBack }) {
   return (
-    <header className="py-6 w-full px-4 sm:px-6">
+    <header className="py-4 w-full px-4 sm:px-6">
       {/* Hvis der er en tilbage-knap eller titel på en underside */}
       {onBack ? (
         <div className="relative flex items-center justify-center w-full mx-auto">

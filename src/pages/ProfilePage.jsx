@@ -1,7 +1,8 @@
+import Button from "../components/Button";
 import Header from "../components/Header";
 import { supabase } from "../lib/supabaseClient";
 
-export default function ProfilePage({ user, onBack }) {
+export default function ProfilePage({ user, onBack, onOpenAuth }) {
   const handleLogout = async () => {
     await supabase.auth.signOut();
   };
@@ -28,7 +29,20 @@ export default function ProfilePage({ user, onBack }) {
             </button>
           </div>
         ) : (
-          <p className="text-gray text-md">Du er logget ind som gæst.</p>
+          <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
+            <div className="relative w-full max-w-sm bg-dark2 border border-dark3 rounded-xl p-6 shadow-xl">
+              <h2 className="text-xl font-bold text-light text-center mb-2">
+                Log ind for at se profil
+              </h2>
+              <p className="text-gray text-md text-center mb-6">
+                Du er i øjeblikket logget ind som gæst. Opret en profil eller
+                log ind for at få adgang til mere indhold.
+              </p>
+              <Button variant="primary" onClick={onOpenAuth}>
+                Log ind / Opret profil
+              </Button>
+            </div>
+          </div>
         )}
       </main>
     </div>

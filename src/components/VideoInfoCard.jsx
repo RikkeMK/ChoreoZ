@@ -71,7 +71,7 @@ export default function VideoInfoCard({
 
   return (
     <div>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <div>
           <div className="flex flex-col gap-0.5 min-w-0">
             <h2 className="text-xl">{title || "Titel"}</h2>

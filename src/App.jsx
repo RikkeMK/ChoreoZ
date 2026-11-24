@@ -29,9 +29,9 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom))] bg-dark1 font-sans text-light">
+    <div>
       <AccessGate onUnlock={() => setOpenAuthOnStart(true)}>
-        <div>
+        <div className="min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom))] bg-dark1 font-sans text-light">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route

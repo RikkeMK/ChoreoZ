@@ -127,14 +127,18 @@ export default function UploadPage({
     return (
       <div>
         <Header onBack={onBack} title={"Upload video"} />
-        <div className="px-4 sm:px-6 mx-auto w-full max-w-sm sm:max-w-md">
-          <div>
-            <h2>Log ind for at uploade</h2>
-            <p>
+        <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
+          <div className="relative w-full max-w-sm bg-dark2 border border-dark3 rounded-xl p-6 shadow-xl">
+            <h2 className="text-xl font-bold text-light text-center mb-2">
+              Log ind for at uploade
+            </h2>
+            <p className="text-gray text-md text-center mb-6">
               Du er i øjeblikket logget ind som gæst. Opret en profil eller log
               ind for at dele videoer med holdet.
             </p>
-            <button onClick={onOpenAuth}>Log ind / Opret profil</button>
+            <Button variant="primary" onClick={onOpenAuth}>
+              Log ind / Opret profil
+            </Button>
           </div>
         </div>
       </div>

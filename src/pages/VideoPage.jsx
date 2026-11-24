@@ -77,7 +77,7 @@ export default function VideoPage({ onBack }) {
         <div>
           <VideoPlayer videoUrl={video.video_url} imageUrl={video.cover_url} />
         </div>
-        <div className="p-6">
+        <div className="px-6 pt-4">
           <VideoInfoCard video={video} />
         </div>
       </main>
