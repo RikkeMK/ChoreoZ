@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Header from "../components/Header";
 import SpotifySongSearch from "../components/SpotifySongSearch";
@@ -27,6 +27,8 @@ export default function UploadPage({
   const [genreError, setGenreError] = useState(false);
   const [tempoError, setTempoError] = useState(false);
   const [generalError, setGeneralError] = useState("");
+
+  const videoUploadRef = useRef(null);
 
   const handleVideoChange = useCallback((file) => {
     setVideoFile(file);
@@ -71,29 +73,57 @@ export default function UploadPage({
 
       const videoTitle = selectedSong ? selectedSong.name : "Koreografi";
 
-      // Laver unikt filnavn og upload til Supabase Storage bucket
+      // 1. Laver unikt filnavn og uploader video til Supabase Storage bucket
+      const baseName = `${user.id}-${Date.now()}`;
       const fileExt = videoFile.name.split(".").pop();
-      const fileName = `${user.id}-${Date.now()}.${fileExt}`;
+      const videoFileName = `${baseName}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from("dance-videos")
-        .upload(fileName, videoFile);
+        .upload(videoFileName, videoFile);
 
       if (uploadError) throw uploadError;
 
-      // Henter public URL til videoen
       const {
-        data: { publicUrl },
-      } = supabase.storage.from("dance-videos").getPublicUrl(fileName);
+        data: { publicUrl: videoPublicUrl },
+      } = supabase.storage.from("dance-videos").getPublicUrl(videoFileName);
 
-      // Gem videoinfo i Supabase tabel
+      // 2. Henter valgt thumbnail og uploader som JPEG
+      let thumbnailPublicUrl = null;
+      try {
+        const thumbnailBlob = await videoUploadRef.current?.captureThumbnail();
+
+        if (thumbnailBlob) {
+          const thumbFileName = `thumbnails/${baseName}.jpg`;
+          const { error: thumbError } = await supabase.storage
+            .from("dance-videos")
+            .upload(thumbFileName, thumbnailBlob, {
+              contentType: "image/jpeg",
+              cacheControl: "31536000",
+            });
+
+          if (!thumbError) {
+            const {
+              data: { publicUrl },
+            } = supabase.storage
+              .from("dance-videos")
+              .getPublicUrl(thumbFileName);
+            thumbnailPublicUrl = publicUrl;
+          }
+        }
+      } catch (thumbErr) {
+        console.warn("Thumbnail kunne ikke genereres:", thumbErr);
+      }
+
+      // 3. Gemmer videoinfo i Supabase tabel
       const { error: dbError } = await supabase.from("videos").insert([
         {
           title: videoTitle,
           description: description.trim(),
           genre: genre,
           tempo: tempo,
-          video_url: publicUrl,
+          video_url: videoPublicUrl,
+          thumbnail_url: thumbnailPublicUrl,
           user_id: user.id,
           user_email: user.email,
           artist_name: selectedSong
@@ -159,6 +189,7 @@ export default function UploadPage({
 
           <form onSubmit={handleUpload} className="flex flex-col gap-4">
             <VideoUpload
+              ref={videoUploadRef}
               onVideoChange={handleVideoChange}
               onError={setGeneralError}
               resetKey={videoResetKey}
