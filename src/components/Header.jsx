@@ -3,7 +3,7 @@ import logo from "../assets/logo.svg";
 
 export default function Header({ showLogo = false, title, onBack }) {
   return (
-    <header className="py-6 w-full px-4 sm:px-6">
+    <header className="py-4 w-full px-4 sm:px-6">
       {/* Hvis der er en tilbage-knap eller titel på en underside */}
       {onBack ? (
         <div className="relative flex items-center justify-center w-full mx-auto">
@@ -12,7 +12,7 @@ export default function Header({ showLogo = false, title, onBack }) {
           </button>
           {/* Titel hvis det er en underside, ellers tom plads */}
           {title ? (
-            <h1 className="text-xl font-bold">{title}</h1>
+            <h1 className="text-xl font-bold py-2">{title}</h1>
           ) : showLogo ? (
             <img src={logo} alt="ChoreoZ Logo" className="w-20 h-auto" />
           ) : (
