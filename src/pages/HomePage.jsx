@@ -67,7 +67,7 @@ export default function HomePage() {
   }, [videos, searchQuery, selectedGenre, selectedTempo]);
 
   return (
-    <div className="min-h-screen bg-dark1 text-light flex flex-col">
+    <div className="bg-dark1 text-light flex flex-col">
       <Header showLogo={true} />
 
       <main className="flex-1 px-4 md:px-6 flex flex-col gap-3 mx-auto w-full">
@@ -139,7 +139,7 @@ export default function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="bg-dark2 border border-dark3 rounded-xl p-6 text-center text-gray">
+          <div className="bg-dark2 border border-dark3 rounded-sm p-6 text-center text-gray">
             {videos.length > 0
               ? "Ingen videoer matcher din søgning eller dine filtre."
               : "Ingen videoer endnu. Holdet glæder sig til at uploade!"}

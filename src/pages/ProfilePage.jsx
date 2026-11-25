@@ -11,9 +11,9 @@ export default function ProfilePage({ user, onBack, onOpenAuth }) {
     <div>
       <Header onBack={onBack} title={"Min Profil"} />
 
-      <main>
+      <main className="flex-1 px-4 md:px-6 flex flex-col gap-3 mx-auto w-full">
         {user ? (
-          <div className="bg-dark2 border border-dark3 rounded-xl p-6 flex flex-col gap-4">
+          <div className="bg-dark2 border border-dark3 rounded-sm p-6 flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <span className="text-sm text-gray">Logget ind som</span>
               <strong className="text-md text-light font-semibold">

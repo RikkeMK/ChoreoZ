@@ -67,7 +67,9 @@ export default function FavoritesPage({ onBack, onOpenAuth }) {
       />
       <main className="flex-1 px-4 md:px-6 flex flex-col gap-3 mx-auto w-full">
         {loading || favLoading ? (
-          <div>Henter favoritter...</div>
+          <div className="text-center text-gray py-10">
+            Henter favoritter...
+          </div>
         ) : !userId ? (
           <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
             <div className="relative w-full max-w-sm bg-dark2 border border-dark3 rounded-xl p-6 shadow-xl">
@@ -100,7 +102,7 @@ export default function FavoritesPage({ onBack, onOpenAuth }) {
             ))}
           </div>
         ) : (
-          <div>
+          <div className="bg-dark2 border border-dark3 rounded-sm p-6 text-center text-gray">
             Du har ingen favoritter endnu. Tryk på hjertet på en dans for at
             gemme den her.
           </div>

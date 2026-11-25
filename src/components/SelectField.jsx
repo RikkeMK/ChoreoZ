@@ -59,7 +59,7 @@ export default function SelectField({
         }`}
       >
         <span
-          className={`truncate ${selectedValues ? "text-light" : "text-gray"}`}
+          className={`truncate ${hasSelection ? "text-light" : "text-gray"}`}
         >
           {selectedValues}
         </span>

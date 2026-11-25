@@ -35,22 +35,10 @@ export default function VideoFilter({
           >
             <IoClose size={32} />
           </button>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedGenre([]);
-                setSelectedTempo([]);
-              }}
-              className="text-md text-gray whitespace-nowrap"
-            >
-              Nulstil filtre
-            </button>
-          )}
         </div>
 
         {/* Filtre */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 pb-2">
           <SelectField
             label={"Genre"}
             placeholder="Alle genrer"
@@ -70,12 +58,17 @@ export default function VideoFilter({
           />
         </div>
 
-        <Button
-          type="submit"
-          variant="primary"
-          onClick={onClose}
-          className="mt-2"
-        >
+        {hasActiveFilters && (
+          <Button
+            variant="ghost"
+            type="button"
+            onClick={onReset}
+            className="text-md text-gray"
+          >
+            Nulstil filtre
+          </Button>
+        )}
+        <Button type="submit" variant="primary" onClick={onClose}>
           Vis resultater
         </Button>
       </div>
