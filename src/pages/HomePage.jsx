@@ -128,8 +128,7 @@ export default function HomePage() {
               <MediaCard
                 key={item.id}
                 id={item.id}
-                videoUrl={item.video_url}
-                imageUrl={item.cover_url}
+                imageUrl={item.thumbnail_url || item.album_art}
                 title={item.song_title || item.title || "Uden titel"}
                 artist={item.artist_name || item.artist || "Ukendt artist"}
                 genre={item.genre}

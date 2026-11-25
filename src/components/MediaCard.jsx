@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 
 export default function MediaCard({
   id,
-  videoUrl,
   imageUrl,
   title,
   artist,
@@ -23,31 +22,29 @@ export default function MediaCard({
   return (
     <div
       onClick={handleCardClick}
-      className="w-full bg-dark2 border border-dark3 rounded-sm"
+      className="w-full bg-dark2 border border-dark3 rounded-sm cursor-pointer"
     >
       <div className="relative">
-        {videoUrl ? (
-          <video
-            src={videoUrl}
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={title}
+            loading="lazy"
             className="rounded-t-sm w-full h-37 object-cover"
           />
         ) : (
-          imageUrl && (
-            <img
-              src={imageUrl}
-              alt={title}
-              className="rounded-t-sm w-full h-37 object-cover"
-            />
-          )
+          <div className="rounded-t-sm w-full h-37 bg-dark3 flex items-center justify-center text-gray text-sm">
+            Ingen forhåndsvisning
+          </div>
         )}
 
         {/* Tags */}
         <div className="absolute top-1 left-1 flex flex-col items-start gap-1 capitalize text-light text-sm font-semibold">
           {genre && (
-            <span className=" bg-dark3 px-1.5 py-0.5 rounded-xl">{genre}</span>
+            <span className="bg-dark3 px-1.5 py-0.5 rounded-xl">{genre}</span>
           )}
           {tempo && (
-            <span className=" bg-dark3 px-1.5 py-0.5 rounded-xl">{tempo}</span>
+            <span className="bg-dark3 px-1.5 py-0.5 rounded-xl">{tempo}</span>
           )}
         </div>
 
