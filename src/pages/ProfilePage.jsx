@@ -1,4 +1,5 @@
 import Button from "../components/Button";
+import DanceStats from "../components/DanceStats";
 import Header from "../components/Header";
 import { supabase } from "../lib/supabaseClient";
 
@@ -12,6 +13,8 @@ export default function ProfilePage({ user, onBack, onOpenAuth }) {
       <Header onBack={onBack} title={"Min Profil"} />
 
       <main className="flex-1 px-4 md:px-6 flex flex-col gap-3 mx-auto w-full">
+        <DanceStats user={user} />
+
         {user ? (
           <div className="bg-dark2 border border-dark3 rounded-sm p-6 flex flex-col gap-4">
             <div className="flex flex-col gap-1">
