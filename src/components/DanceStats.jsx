@@ -139,7 +139,7 @@ export default function DanceStats({ user }) {
   }
 
   return (
-    <div className="bg-dark2 border border-dark3 rounded-xl p-4 flex flex-col gap-4 shadow-lg">
+    <div className="bg-dark2 border border-dark3 rounded-sm p-4 flex flex-col gap-4 shadow-lg">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-dark3 pb-3">
         <div className="flex items-center gap-2.5">

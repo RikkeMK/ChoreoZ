@@ -4,6 +4,7 @@ import DanceStats from "../components/DanceStats";
 import Header from "../components/Header";
 import { supabase } from "../lib/supabaseClient";
 import ProfileTabs from "../components/ProfileTabs";
+import MyVideos from "../components/MyVideos";
 
 export default function ProfilePage({ user, onBack, onOpenAuth }) {
   const handleLogout = async () => {
@@ -18,6 +19,28 @@ export default function ProfilePage({ user, onBack, onOpenAuth }) {
     { id: "playlists", label: "Playlister" },
   ];
 
+  if (!user) {
+    return (
+      <div>
+        <Header onBack={onBack} title={"Min Profil"} />
+        <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
+          <div className="relative w-full max-w-sm bg-dark2 border border-dark3 rounded-xl p-6 shadow-xl">
+            <h2 className="text-xl font-bold text-light text-center mb-2">
+              Log ind for at se din profil
+            </h2>
+            <p className="text-gray text-md text-center mb-6">
+              Du er i øjeblikket logget ind som gæst. Opret en profil eller log
+              ind for at se dine dansestatistikker og oprette playlister.
+            </p>
+            <Button variant="primary" onClick={onOpenAuth}>
+              Log ind / Opret profil
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <Header onBack={onBack} title={"Min Profil"} />
@@ -30,6 +53,7 @@ export default function ProfilePage({ user, onBack, onOpenAuth }) {
         />
 
         {activeTab === "overview" && <DanceStats user={user} />}
+        {activeTab === "videos" && <MyVideos user={user} />}
 
         {user ? (
           <div className="bg-dark2 border border-dark3 rounded-sm p-4 flex flex-col gap-4">
