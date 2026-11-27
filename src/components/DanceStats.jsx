@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useFavorites } from "../context/FavoritesContext";
+import { FaFireFlameCurved, FaMusic, FaVideo } from "react-icons/fa6";
+import { IoHeart, IoPlay } from "react-icons/io5";
 
 function getTopEntry(countsObj) {
   const entries = Object.entries(countsObj).sort((a, b) => b[1] - a[1]);
@@ -137,79 +139,127 @@ export default function DanceStats({ user }) {
   }
 
   return (
-    <div className="bg-dark2 border border-dark3 rounded-sm p-4 flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-light">Dansevaner</h2>
-        <span className="text-xs text-gray">Metadata & favoritter</span>
+    <div className="bg-dark2 border border-dark3 rounded-xl p-4 flex flex-col gap-4 shadow-lg">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-dark3 pb-3">
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-lg bg-green/15 text-green flex items-center justify-center">
+            <FaFireFlameCurved size={15} />
+          </span>
+          <div>
+            <h2 className="text-base font-bold text-light">Dansestatistik</h2>
+          </div>
+        </div>
       </div>
 
-      {/* 3 nøgletal */}
-      <div className="grid grid-cols-3 gap-2">
-        <div className="bg-dark1 border border-dark3 rounded-sm p-3 flex flex-col">
-          <span className="text-xl font-bold text-light">
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="bg-dark1/80 border border-dark3/80 rounded-lg p-3 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-gray">
+            <span className="text-xs font-medium">Videoer</span>
+            <FaVideo size={12} className="text-green" />
+          </div>
+          <span className="text-2xl font-extrabold text-light">
             {stats.uploadedCount}
           </span>
-          <span className="text-xs text-gray">Videoer</span>
         </div>
 
-        <div className="bg-dark1 border border-dark3 rounded-sm p-3 flex flex-col">
-          <span className="text-xl font-bold text-light">{stats.favCount}</span>
-          <span className="text-xs text-gray">Favoritter</span>
+        <div className="bg-dark1/80 border border-dark3/80 rounded-lg p-3 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-gray">
+            <span className="text-xs font-medium">Favoritter</span>
+            <IoHeart size={12} className="text-red-400" />
+          </div>
+          <span className="text-2xl font-extrabold text-light">
+            {stats.favCount}
+          </span>
         </div>
 
-        <div className="bg-dark1 border border-dark3 rounded-sm p-3 flex flex-col">
-          <span className="text-xl font-bold text-light">
+        <div className="bg-dark1/80 border border-dark3/80 rounded-lg p-3 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-gray">
+            <span className="text-xs font-medium">Visninger</span>
+            <IoPlay size={11} className="text-green" />
+          </div>
+          <span className="text-2xl font-extrabold text-light">
             {stats.totalViews}
           </span>
-          <span className="text-xs text-gray">Visninger</span>
         </div>
       </div>
 
       {/* Favorit-genre og tempo */}
-      <div className="grid grid-cols-2 gap-2 text-sm">
-        <div className="bg-dark1 border border-dark3 rounded-sm p-3">
-          <span className="text-xs text-gray block">Foretrukken genre</span>
-          <strong className="text-light capitalize">
-            {stats.topGenre ? stats.topGenre.label : "Ingen data endnu"}
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="bg-linear-to-br from-dark1 to-dark2 border border-dark3 rounded-lg p-3.5 flex flex-col gap-1">
+          <div className="flex items-center gap-1.5 text-xs text-gray">
+            <FaMusic size={10} className="text-green" />
+            <span>Foretrukken genre</span>
+          </div>
+          <strong className="text-sm font-bold text-light capitalize truncate">
+            {stats.topGenre ? stats.topGenre.label : "Ingen data"}
           </strong>
         </div>
 
-        <div className="bg-dark1 border border-dark3 rounded-sm p-3">
-          <span className="text-xs text-gray block">Foretrukket tempo</span>
-          <strong className="text-light capitalize">
-            {stats.topTempo ? stats.topTempo.label : "Ingen data endnu"}
+        <div className="bg-linear-to-br from-dark1 to-dark2 border border-dark3 rounded-lg p-3.5 flex flex-col gap-1">
+          <div className="flex items-center gap-1.5 text-xs text-gray">
+            <FaFireFlameCurved size={11} className="text-green" />
+            <span>Foretrukket tempo</span>
+          </div>
+          <strong className="text-sm font-bold text-light capitalize truncate">
+            {stats.topTempo ? stats.topTempo.label : "Ingen data"}
           </strong>
         </div>
       </div>
 
       {/* Genrefordeling */}
       {stats.genreList.length > 0 ? (
-        <div className="flex flex-col gap-2.5">
-          <span className="text-xs font-medium text-gray">Genrefordeling</span>
-          {stats.genreList.slice(0, 4).map((g) => (
-            <div key={g.name} className="flex flex-col gap-1">
-              <div className="flex justify-between text-xs">
-                <span className="text-light capitalize font-medium">
-                  {g.name}
-                </span>
-                <span className="text-gray">
-                  {g.count} ({g.percent}%)
-                </span>
+        <div className="bg-dark1/60 border border-dark3/70 rounded-lg p-3.5 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-light">
+              Genrefordeling
+            </span>
+            <span className="text-xs text-gray">
+              Top {Math.min(4, stats.genreList.length)}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {stats.genreList.slice(0, 4).map((g, index) => (
+              <div key={g.name} className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        index === 0 ? "bg-green" : "bg-gray"
+                      }`}
+                    />
+                    <span className="text-light capitalize font-medium">
+                      {g.name}
+                    </span>
+                  </div>
+                  <span className="text-sm text-gray">
+                    {g.count} {g.count === 1 ? "dans" : "danse"} ·{" "}
+                    <strong className="text-light font-semibold">
+                      {g.percent}%
+                    </strong>
+                  </span>
+                </div>
+
+                <div className="w-full h-2 bg-dark3/70 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      index === 0 ? "bg-green" : "bg-green/60"
+                    }`}
+                    style={{ width: `${g.percent}%` }}
+                  />
+                </div>
               </div>
-              <div className="w-full h-2 bg-dark1 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-green rounded-full"
-                  style={{ width: `${g.percent}%` }}
-                />
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       ) : (
-        <p className="text-xs text-gray">
-          Ingen dansestatistikker tilgængelige endnu. Upload videoer eller
-          tilføj favoritter for at se dine dansevaner her.
-        </p>
+        <div className="bg-dark1/60 border border-dashed border-dark3 rounded-lg p-4 text-center">
+          <p className="text-xs text-gray">
+            Ingen dansestatistikker tilgængelige endnu. Upload videoer eller
+            tilføj favoritter for at se dine statistikker her.
+          </p>
+        </div>
       )}
     </div>
   );

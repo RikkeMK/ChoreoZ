@@ -1,22 +1,38 @@
+import { useState } from "react";
 import Button from "../components/Button";
 import DanceStats from "../components/DanceStats";
 import Header from "../components/Header";
 import { supabase } from "../lib/supabaseClient";
+import ProfileTabs from "../components/ProfileTabs";
 
 export default function ProfilePage({ user, onBack, onOpenAuth }) {
   const handleLogout = async () => {
     await supabase.auth.signOut();
   };
 
+  const [activeTab, setActiveTab] = useState("overview");
+
+  const profileTabs = [
+    { id: "overview", label: "Overblik" },
+    { id: "videos", label: "Videoer" },
+    { id: "playlists", label: "Playlister" },
+  ];
+
   return (
     <div>
       <Header onBack={onBack} title={"Min Profil"} />
 
       <main className="flex-1 px-4 md:px-6 flex flex-col gap-3 mx-auto w-full">
-        <DanceStats user={user} />
+        <ProfileTabs
+          tabs={profileTabs}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+        />
+
+        {activeTab === "overview" && <DanceStats user={user} />}
 
         {user ? (
-          <div className="bg-dark2 border border-dark3 rounded-sm p-6 flex flex-col gap-4">
+          <div className="bg-dark2 border border-dark3 rounded-sm p-4 flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <span className="text-sm text-gray">Logget ind som</span>
               <strong className="text-md text-light font-semibold">
