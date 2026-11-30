@@ -1,19 +1,9 @@
 import { useEffect, useState } from "react";
-import { FaPen, FaTrashCan, FaVideo, FaXmark } from "react-icons/fa6";
+import { FaPen, FaTrashCan, FaVideo } from "react-icons/fa6";
 import { supabase } from "../lib/supabaseClient";
+import { deleteUrlsFromR2 } from "../lib/r2Storage";
 import { useFavorites } from "../context/FavoritesContext";
 import MediaCard from "./MediaCard";
-import SpotifySongSearch from "./SpotifySongSearch";
-
-const STORAGE_BUCKET = "dance-videos";
-
-function extractStoragePath(url, bucket = STORAGE_BUCKET) {
-  if (!url || typeof url !== "string") return null;
-  const marker = `/storage/v1/object/public/${bucket}/`;
-  const idx = url.indexOf(marker);
-  if (idx === -1) return null;
-  return decodeURIComponent(url.slice(idx + marker.length).split("?")[0]);
-}
 
 export default function MyVideos({ user, onCountChange }) {
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -152,23 +142,14 @@ export default function MyVideos({ user, onCountChange }) {
 
       if (dbError) throw dbError;
 
-      // Rydder op i Supabase Storage for video og evt. thumbnail
-      const pathsToRemove = [
-        extractStoragePath(video.video_url),
-        extractStoragePath(video.thumbnail_url),
-      ].filter(Boolean);
-
-      if (pathsToRemove.length > 0) {
-        const { error: storageError } = await supabase.storage
-          .from(STORAGE_BUCKET)
-          .remove(pathsToRemove);
-
-        if (storageError) {
-          console.warn(
-            "Række slettet, men storage-oprydning fejlede:",
-            storageError.message,
-          );
-        }
+      // Rydder op i Cloudflare R2 for video og evt. thumbnail
+      try {
+        await deleteUrlsFromR2([video.video_url, video.thumbnail_url]);
+      } catch (r2Error) {
+        console.warn(
+          "Række slettet, men R2-oprydning fejlede:",
+          r2Error.message,
+        );
       }
 
       setVideos((prev) => {
@@ -183,14 +164,6 @@ export default function MyVideos({ user, onCountChange }) {
     } finally {
       setDeletingId(null);
     }
-  }
-
-  if (loading) {
-    return (
-      <div className="bg-dark2 border border-dark3 rounded-sm p-4 text-sm text-gray">
-        Indlæser dine uploadede videoer...
-      </div>
-    );
   }
 
   if (loading) {
