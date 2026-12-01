@@ -1,9 +1,31 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FaPen, FaTrashCan, FaVideo } from "react-icons/fa6";
 import { supabase } from "../lib/supabaseClient";
-import { deleteUrlsFromR2 } from "../lib/r2Storage";
+import { deleteUrlsFromR2, uploadFileToR2 } from "../lib/r2Storage";
 import { useFavorites } from "../context/FavoritesContext";
 import MediaCard from "./MediaCard";
+import SpotifySongSearch from "./SpotifySongSearch";
+import SelectField from "./SelectField";
+import TextAreaField from "./TextAreaField";
+import VideoUpload from "./VideoUpload";
+import Button from "./Button";
+import { tempoOptions, zumbaGenreOptions } from "../constants/zumbaData";
+import { IoClose } from "react-icons/io5";
+
+function editSongFromVideo(video) {
+  if (!video?.title && !video?.artist_name && !video?.album_art) {
+    return null;
+  }
+
+  return {
+    id: `video-${video.id}`,
+    name: video.title || "",
+    artists: video.artist_name ? [{ name: video.artist_name }] : [],
+    album: {
+      images: video.album_art ? [{ url: video.album_art }] : [],
+    },
+  };
+}
 
 export default function MyVideos({ user, onCountChange }) {
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -13,18 +35,29 @@ export default function MyVideos({ user, onCountChange }) {
   const [error, setError] = useState("");
 
   const [editingVideo, setEditingVideo] = useState(null);
-  const [editForm, setEditForm] = useState({
-    title: "",
-    artist_name: "",
-    genre: "",
-    tempo: "",
-    description: "",
-  });
+  const [selectedSong, setSelectedSong] = useState(null);
+  const [genre, setGenre] = useState("");
+  const [tempo, setTempo] = useState("");
+  const [description, setDescription] = useState("");
+  const [replaceVideo, setReplaceVideo] = useState(false);
+  const [videoFile, setVideoFile] = useState(null);
+  const [videoResetKey, setVideoResetKey] = useState(0);
+
+  const [songError, setSongError] = useState(false);
+  const [genreError, setGenreError] = useState(false);
+  const [tempoError, setTempoError] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState("");
 
   const [deletingVideo, setDeletingVideo] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+
+  const videoUploadRef = useRef(null);
+
+  const handleVideoChange = useCallback((file) => {
+    setVideoFile(file);
+    if (file) setEditError("");
+  }, []);
 
   useEffect(() => {
     if (!user?.id) {
@@ -44,7 +77,7 @@ export default function MyVideos({ user, onCountChange }) {
         const { data, error: fetchError } = await supabase
           .from("videos")
           .select(
-            "id, user_id, title, artist_name, genre, tempo, description, views, thumbnail_url, album_art, video_url, created_at",
+            "id, user_id, title, artist_name, genre, tempo, description, views, thumbnail_url, album_art, spotify_url, video_url, created_at",
           )
           .eq("user_id", user.id)
           .order("created_at", { ascending: false });
@@ -75,32 +108,110 @@ export default function MyVideos({ user, onCountChange }) {
     };
   }, [user?.id, onCountChange]);
 
-  function openEditModal(video) {
+  function closeEditModal() {
+    setEditingVideo(null);
+    setSelectedSong(null);
+    setGenre("");
+    setTempo("");
+    setDescription("");
+    setReplaceVideo(false);
+    setVideoFile(null);
+    setVideoResetKey((k) => k + 1);
+    setSongError(false);
+    setGenreError(false);
+    setTempoError(false);
     setEditError("");
+  }
+
+  function openEditModal(video) {
     setEditingVideo(video);
-    setEditForm({
-      title: video.title || "",
-      artist_name: video.artist_name || "",
-      genre: video.genre || "",
-      tempo: video.tempo || "",
-      description: video.description || "",
-    });
+    setSelectedSong(editSongFromVideo(video));
+    setGenre(video.genre || "");
+    setTempo(video.tempo || "");
+    setDescription(video.description || "");
+    setReplaceVideo(false);
+    setVideoFile(null);
+    setVideoResetKey((k) => k + 1);
+    setSongError(false);
+    setGenreError(false);
+    setTempoError(false);
+    setEditError("");
   }
 
   async function handleSaveEdit(e) {
     e.preventDefault();
     if (!editingVideo || !user?.id) return;
 
+    setSongError(false);
+    setGenreError(false);
+    setTempoError(false);
+    setEditError("");
+
+    let hasError = false;
+    if (!selectedSong) {
+      setSongError(true);
+      hasError = true;
+    }
+    if (!genre) {
+      setGenreError(true);
+      hasError = true;
+    }
+    if (!tempo) {
+      setTempoError(true);
+      hasError = true;
+    }
+    if (hasError) return;
+
     try {
       setSavingEdit(true);
-      setEditError("");
+
+      let nextVideoUrl = editingVideo.video_url;
+      let nextThumbnailUrl = editingVideo.thumbnail_url;
+
+      if (replaceVideo && videoFile) {
+        const baseName = `${user.id}-${Date.now()}`;
+        const fileExt = videoFile.name.split(".").pop() || "mp4";
+        nextVideoUrl = await uploadFileToR2(
+          videoFile,
+          `${baseName}.${fileExt}`,
+        );
+
+        try {
+          const thumbnailBlob =
+            await videoUploadRef.current?.captureThumbnail();
+          if (thumbnailBlob) {
+            nextThumbnailUrl = await uploadFileToR2(
+              thumbnailBlob,
+              `thumbnails/${baseName}.jpg`,
+            );
+          }
+        } catch (thumbErr) {
+          console.warn("Thumbnail kunne ikke genereres:", thumbErr);
+        }
+      }
+
+      const isNewSpotifyTrack =
+        selectedSong && !String(selectedSong.id || "").startsWith("video-");
 
       const updates = {
-        title: editForm.title.trim(),
-        artist_name: editForm.artist_name.trim(),
-        genre: editForm.genre.trim(),
-        tempo: editForm.tempo.trim(),
-        description: editForm.description.trim(),
+        title: selectedSong?.name || editingVideo.title || "Koreografi",
+        artist_name: selectedSong?.artists?.length
+          ? selectedSong.artists.map((a) => a.name).join(", ")
+          : editingVideo.artist_name || null,
+        album_art:
+          selectedSong?.album?.images?.[0]?.url ??
+          editingVideo.album_art ??
+          null,
+        spotify_url: isNewSpotifyTrack
+          ? (selectedSong.external_urls?.spotify ??
+            editingVideo.spotify_url ??
+            null)
+          : (editingVideo.spotify_url ?? null),
+        genre,
+        tempo,
+        description: description.trim(),
+        video_url: nextVideoUrl,
+        thumbnail_url: nextThumbnailUrl,
       };
 
       const { data, error: updateError } = await supabase
@@ -109,19 +220,37 @@ export default function MyVideos({ user, onCountChange }) {
         .eq("id", editingVideo.id)
         .eq("user_id", user.id)
         .select(
-          "id, user_id, title, artist_name, genre, tempo, description, views, thumbnail_url, album_art, video_url, created_at",
+          "id, user_id, title, artist_name, genre, tempo, description, views, thumbnail_url, album_art, spotify_url, video_url, created_at",
         )
         .single();
 
       if (updateError) throw updateError;
 
+      if (replaceVideo && videoFile) {
+        const oldUrls = [];
+        if (editingVideo.video_url && editingVideo.video_url !== nextVideoUrl) {
+          oldUrls.push(editingVideo.video_url);
+        }
+        if (
+          editingVideo.thumbnail_url &&
+          editingVideo.thumbnail_url !== nextThumbnailUrl
+        ) {
+          oldUrls.push(editingVideo.thumbnail_url);
+        }
+        if (oldUrls.length > 0) {
+          deleteUrlsFromR2(oldUrls).catch((r2Err) =>
+            console.warn("Kunne ikke rydde gamle R2-filer:", r2Err.message),
+          );
+        }
+      }
+
       setVideos((prev) =>
         prev.map((item) => (item.id === editingVideo.id ? data : item)),
       );
-      setEditingVideo(null);
-    } catch (error) {
-      setEditError("Kunne ikke gemme ændringerne. Prøv igen.");
-      console.error("Fejl ved opdatering af video:", error.message);
+      closeEditModal();
+    } catch (err) {
+      setEditError(err.message || "Kunne ikke gemme ændringerne. Prøv igen.");
+      console.error("Fejl ved opdatering af video:", err.message);
     } finally {
       setSavingEdit(false);
     }
@@ -133,7 +262,6 @@ export default function MyVideos({ user, onCountChange }) {
     try {
       setDeletingId(video.id);
 
-      // Sletter rækken i databasen først (sikrer at brugeren har ejerskab via RLS / eq user_id)
       const { error: dbError } = await supabase
         .from("videos")
         .delete()
@@ -142,7 +270,6 @@ export default function MyVideos({ user, onCountChange }) {
 
       if (dbError) throw dbError;
 
-      // Rydder op i Cloudflare R2 for video og evt. thumbnail
       try {
         await deleteUrlsFromR2([video.video_url, video.thumbnail_url]);
       } catch (r2Error) {
@@ -158,8 +285,8 @@ export default function MyVideos({ user, onCountChange }) {
         return updated;
       });
       setDeletingVideo(null);
-    } catch (error) {
-      console.error("Fejl ved sletning af video:", error.message);
+    } catch (err) {
+      console.error("Fejl ved sletning af video:", err.message);
       setError("Kunne ikke slette videoen.");
     } finally {
       setDeletingId(null);
@@ -228,7 +355,7 @@ export default function MyVideos({ user, onCountChange }) {
                 onToggleLike={() => toggleFavorite(video.id)}
               />
 
-              <div className="flex items-center justify-between gap-2 pt-1 ">
+              <div className="flex items-center justify-between gap-2 pt-1">
                 <span className="text-sm text-gray">
                   {Number(video.views) || 0} visninger
                 </span>
@@ -237,7 +364,7 @@ export default function MyVideos({ user, onCountChange }) {
                   <button
                     type="button"
                     onClick={() => openEditModal(video)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-2.5 bg-dark2 border border-dark3 rounded-sm  text-light hover:border-green hover:text-green transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-2.5 bg-dark2 border border-dark3 rounded-sm text-light hover:border-green hover:text-green transition cursor-pointer"
                   >
                     <FaPen size={20} />
                   </button>
@@ -246,7 +373,7 @@ export default function MyVideos({ user, onCountChange }) {
                     type="button"
                     disabled={deletingId === video.id}
                     onClick={() => setDeletingVideo(video)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-2.5 bg-dark2 border border-dark3 rounded-sm  text-gray hover:bg-red-500/15 hover:border-red-500/50 hover:text-red-400 disabled:opacity-50 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-2.5 bg-dark2 border border-dark3 rounded-sm text-gray hover:bg-red-500/15 hover:border-red-500/50 hover:text-red-400 disabled:opacity-50 transition cursor-pointer"
                   >
                     <FaTrashCan size={20} />
                   </button>
@@ -256,6 +383,126 @@ export default function MyVideos({ user, onCountChange }) {
           ))}
         </div>
       </div>
+
+      {/* Rediger-modal */}
+      {editingVideo && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-dark2 border border-dark3 rounded-xl p-5 flex flex-col gap-4 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-dark3 pb-3">
+              <h3 className="text-xl font-bold text-light">Rediger video</h3>
+              <button
+                type="button"
+                onClick={closeEditModal}
+                aria-label="Luk redigeringsvindue"
+                className="p-2 text-gray hover:text-light transition cursor-pointer"
+              >
+                <IoClose size={32} />
+              </button>
+            </div>
+
+            {editError && (
+              <div className="bg-red-500/10 border border-red-500 text-red-400 p-3 rounded-lg text-sm">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEdit} className="flex flex-col gap-4">
+              {!replaceVideo ? (
+                <div className="relative w-full aspect-video rounded-sm bg-black border border-dark3 overflow-hidden">
+                  {editingVideo.video_url && (
+                    <video
+                      src={editingVideo.video_url}
+                      poster={editingVideo.thumbnail_url || undefined}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="w-full h-full object-contain"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReplaceVideo(true);
+                      setVideoFile(null);
+                      setVideoResetKey((k) => k + 1);
+                    }}
+                    aria-label="Fjern video"
+                    className="absolute top-2 right-2 bg-dark1/80 hover:bg-dark1 text-gray p-2 rounded-sm transition cursor-pointer border border-dark3"
+                  >
+                    <FaTrashCan size={20} />
+                  </button>
+                </div>
+              ) : (
+                <VideoUpload
+                  ref={videoUploadRef}
+                  onVideoChange={handleVideoChange}
+                  onError={setEditError}
+                  resetKey={videoResetKey}
+                  hasError={false}
+                />
+              )}
+
+              <SpotifySongSearch
+                label="Sang"
+                selectedSong={selectedSong}
+                onSelect={(song) => {
+                  setSelectedSong(song);
+                  if (song) setSongError(false);
+                }}
+                hasError={songError}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <SelectField
+                  label="Genre"
+                  value={genre}
+                  onChange={(val) => {
+                    setGenre(val);
+                    if (val) setGenreError(false);
+                  }}
+                  options={zumbaGenreOptions}
+                  placeholder="Vælg genre..."
+                  hasError={genreError}
+                  multiple={false}
+                />
+
+                <SelectField
+                  label="Tempo"
+                  value={tempo}
+                  onChange={(val) => {
+                    setTempo(val);
+                    if (val) setTempoError(false);
+                  }}
+                  options={tempoOptions}
+                  placeholder="Vælg tempo..."
+                  hasError={tempoError}
+                  multiple={false}
+                />
+              </div>
+
+              <TextAreaField
+                label="Beskrivelse"
+                value={description}
+                onChange={setDescription}
+                placeholder="Tilføj noter om koreografien, opvarmning, sværhedsgrad..."
+              />
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={closeEditModal}
+                  className="px-3.5 py-2 bg-dark1 border border-dark3 rounded-sm text-sm text-gray hover:text-light cursor-pointer"
+                >
+                  Annuller
+                </button>
+                <Button type="submit" disabled={savingEdit}>
+                  {savingEdit ? "Gemmer..." : "Gem ændringer"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Slet-bekræftelsesmodal */}
       {deletingVideo && (
