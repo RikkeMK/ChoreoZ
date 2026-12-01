@@ -7,6 +7,7 @@ import SelectField from "../components/SelectField";
 import { tempoOptions, zumbaGenreOptions } from "../constants/zumbaData";
 import TextAreaField from "../components/TextAreaField";
 import Button from "../components/Button";
+import { uploadFileToR2 } from "../lib/r2Storage";
 
 export default function UploadPage({
   user,
@@ -73,43 +74,24 @@ export default function UploadPage({
 
       const videoTitle = selectedSong ? selectedSong.name : "Koreografi";
 
-      // 1. Laver unikt filnavn og uploader video til Supabase Storage bucket
+      // 1. Laver unikt filnavn og uploader video til Cloudflare R2 bucket
       const baseName = `${user.id}-${Date.now()}`;
-      const fileExt = videoFile.name.split(".").pop();
-      const videoFileName = `${baseName}.${fileExt}`;
+      const fileExt = videoFile.name.split(".").pop() || "mp4";
+      const videoPublicUrl = await uploadFileToR2(
+        videoFile,
+        `${baseName}.${fileExt}`,
+      );
 
-      const { error: uploadError } = await supabase.storage
-        .from("dance-videos")
-        .upload(videoFileName, videoFile);
-
-      if (uploadError) throw uploadError;
-
-      const {
-        data: { publicUrl: videoPublicUrl },
-      } = supabase.storage.from("dance-videos").getPublicUrl(videoFileName);
-
-      // 2. Henter valgt thumbnail og uploader som JPEG
+      // 2. Henter valgt thumbnail og uploader som JPEG til R2
       let thumbnailPublicUrl = null;
       try {
         const thumbnailBlob = await videoUploadRef.current?.captureThumbnail();
 
         if (thumbnailBlob) {
-          const thumbFileName = `thumbnails/${baseName}.jpg`;
-          const { error: thumbError } = await supabase.storage
-            .from("dance-videos")
-            .upload(thumbFileName, thumbnailBlob, {
-              contentType: "image/jpeg",
-              cacheControl: "31536000",
-            });
-
-          if (!thumbError) {
-            const {
-              data: { publicUrl },
-            } = supabase.storage
-              .from("dance-videos")
-              .getPublicUrl(thumbFileName);
-            thumbnailPublicUrl = publicUrl;
-          }
+          thumbnailPublicUrl = await uploadFileToR2(
+            thumbnailBlob,
+            `thumbnails/${baseName}.jpg`,
+          );
         }
       } catch (thumbErr) {
         console.warn("Thumbnail kunne ikke genereres:", thumbErr);
@@ -137,6 +119,7 @@ export default function UploadPage({
       if (dbError) throw dbError;
 
       // Nulstil og send brugeren tilbage til HomePage
+      setVideoFile(null);
       setVideoResetKey((key) => key + 1);
       setGenre("");
       setTempo("");
