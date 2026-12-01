@@ -225,7 +225,6 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
         poster={imageUrl}
         playsInline
         preload="metadata"
-        onClick={togglePlay}
         onPlay={() => {
           setIsPlaying(true);
           setShowControls(true);
