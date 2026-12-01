@@ -506,10 +506,10 @@ export default function MyVideos({ user, onCountChange }) {
 
       {/* Slet-bekræftelsesmodal */}
       {deletingVideo && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
           <div className="w-full max-w-sm bg-dark2 border border-dark3 rounded-xl p-4 flex flex-col gap-4 shadow-xl">
             <h3 className="text-lg font-bold text-light">Slet video?</h3>
-            <p className="text-sm text-gray">
+            <p className="text-sm text-gray leading-relaxed">
               Er du sikker på, at du vil slette{" "}
               <strong className="text-light">
                 {deletingVideo.title || "denne video"}

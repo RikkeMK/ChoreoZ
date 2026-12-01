@@ -55,7 +55,7 @@ export default function MediaCard({
             e.stopPropagation();
             if (onToggleLike) onToggleLike();
           }}
-          className="absolute top-1 right-1 p-2 text-green bg-dark3 rounded-full"
+          className="absolute top-1 right-1 p-1.5 text-green bg-dark3 rounded-full"
         >
           {isLiked ? <IoHeart size={32} /> : <IoHeartOutline size={32} />}
         </button>
