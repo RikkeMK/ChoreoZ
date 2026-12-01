@@ -5,6 +5,7 @@ import Header from "../components/Header";
 import { supabase } from "../lib/supabaseClient";
 import ProfileTabs from "../components/ProfileTabs";
 import MyVideos from "../components/MyVideos";
+import MyPlaylists from "../components/MyPlaylists";
 
 export default function ProfilePage({ user, onBack, onOpenAuth }) {
   const handleLogout = async () => {
@@ -75,6 +76,7 @@ export default function ProfilePage({ user, onBack, onOpenAuth }) {
         )}
 
         {activeTab === "videos" && <MyVideos user={user} />}
+        {activeTab === "playlists" && <MyPlaylists user={user} />}
       </main>
     </div>
   );

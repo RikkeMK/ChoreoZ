@@ -110,8 +110,8 @@ export default function VideoInfoCard({
             <button
               type="button"
               onClick={onToggleSave}
-              aria-label={isSaved ? "Fjern fra gemte" : "Gem video"}
-              className="p-1"
+              aria-label={isSaved ? "Administrer playliser" : "Gem i playliste"}
+              className="p-1 cursor-pointer"
             >
               {isSaved ? (
                 <IoBookmark size={32} className="text-green" />

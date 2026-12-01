@@ -5,13 +5,17 @@ import Header from "../components/Header";
 import VideoPlayer from "../components/VideoPlayer";
 import VideoInfoCard from "../components/VideoInfoCard";
 import { useFavorites } from "../context/FavoritesContext";
+import { usePlaylists } from "../context/PlaylistsContext";
+import PlaylistModal from "../components/PlaylistModal";
 
-export default function VideoPage({ onBack }) {
+export default function VideoPage({ onBack, onOpenAuth }) {
   const { id } = useParams();
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { isVideoSaved } = usePlaylists();
 
   const [video, setVideo] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [playlistModalOpen, setPlaylistModalOpen] = useState(false);
 
   useEffect(() => {
     async function fetchVideoAndViews() {
@@ -53,6 +57,21 @@ export default function VideoPage({ onBack }) {
     }
   }, [id]);
 
+  const handleToggleSave = async () => {
+    if (!video) return;
+
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (!session?.user) {
+      onOpenAuth?.();
+      return;
+    }
+
+    setPlaylistModalOpen(true);
+  };
+
   if (loading) {
     return (
       <div>
@@ -84,10 +103,19 @@ export default function VideoPage({ onBack }) {
           <VideoInfoCard
             video={video}
             isLiked={isFavorite(video.id)}
+            isSaved={isVideoSaved(video.id)}
             onToggleLike={() => toggleFavorite(video.id)}
+            onToggleSave={handleToggleSave}
           />
         </div>
       </main>
+
+      {playlistModalOpen && (
+        <PlaylistModal
+          video={video}
+          onClose={() => setPlaylistModalOpen(false)}
+        />
+      )}
     </div>
   );
 }
