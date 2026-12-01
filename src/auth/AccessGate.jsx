@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Header from "../components/Header";
 import Button from "../components/Button";
-import { supabase } from "../lib/supabaseClient"; // tjek at stien matcher dit projekt
+import { supabase } from "../lib/supabaseClient";
 
 export default function AccessGate({ children, onUnlock }) {
   const [hasTeamAccess, setHasTeamAccess] = useState(false);
