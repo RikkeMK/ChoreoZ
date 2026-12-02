@@ -65,7 +65,9 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
     if (!video) return;
 
     if (video.paused) {
-      video.play();
+      video.play().catch((err) => {
+        console.error("Kunne ikke starte videoafspilning:", err);
+      });
     } else {
       video.pause();
     }
@@ -224,6 +226,8 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
         src={videoUrl}
         poster={imageUrl}
         playsInline
+        webkitPlaysInline
+        webkit-playsinline="true"
         preload="metadata"
         onPlay={() => {
           setIsPlaying(true);
@@ -250,7 +254,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
         onClick={(e) => {
           e.stopPropagation();
         }}
-        className={`transition-opacity duration-300 ${
+        className={`z-10 transition-opacity duration-300 ${
           showControls ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >

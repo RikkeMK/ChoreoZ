@@ -124,7 +124,7 @@ export default function VideoInfoCard({
 
         {description && <p>{description}</p>}
 
-        <div className="md:relative fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] left-0 right-0 md:bottom-auto md:left-auto md:right-auto md:px-0 z-10 px-6">
+        <div className="md:relative fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] left-0 right-0 md:bottom-auto md:left-auto md:right-auto md:px-0 z-10 px-4 sm:px-6">
           <Button
             variant="primary"
             onClick={handleOpenSpotify}

@@ -93,13 +93,13 @@ export default function VideoPage({ onBack, onOpenAuth }) {
       <Header onBack={onBack} showLogo={true} />
 
       <main>
-        <div>
+        <div className="lg:px-6">
           <VideoPlayer
             videoUrl={video.video_url}
             imageUrl={video.thumbnail_url || video.album_art}
           />
         </div>
-        <div className="px-6 pt-4">
+        <div className="px-4 sm:px-6 pt-4">
           <VideoInfoCard
             video={video}
             isLiked={isFavorite(video.id)}
