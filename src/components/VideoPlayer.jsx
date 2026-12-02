@@ -32,17 +32,36 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
   const [controlsActivity, setControlsActivity] = useState(0);
 
   useEffect(() => {
+    const video = videoRef.current;
+
     const handleFullscreenChange = () => {
-      const active = Boolean(document.fullscreenElement);
-      setIsFullscreen((prev) => active || prev);
+      const active = Boolean(
+        document.fullscreenElement || video?.webkitDisplayingFullscreen,
+      );
+      setIsFullscreen(active);
       if (active) {
         setShowControls(true);
       }
     };
 
+    const handleWebkitBegin = () => {
+      setIsFullscreen(true);
+      setShowControls(true);
+    };
+
+    const handleWebkitEnd = () => {
+      setIsFullscreen(false);
+    };
+
     document.addEventListener("fullscreenchange", handleFullscreenChange);
-    return () =>
+    video?.addEventListener("webkitbeginfullscreen", handleWebkitBegin);
+    video?.addEventListener("webkitendfullscreen", handleWebkitEnd);
+
+    return () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      video?.removeEventListener("webkitbeginfullscreen", handleWebkitBegin);
+      video?.removeEventListener("webkitendfullscreen", handleWebkitEnd);
+    };
   }, []);
 
   useEffect(() => {
@@ -173,33 +192,41 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
     }
   };
 
+  const enterNativeFullscreen = async (video) => {
+    if (!video?.webkitEnterFullscreen) return;
+    if (video.paused) {
+      await video.play().catch(() => {});
+    }
+    video.webkitEnterFullscreen();
+  };
+
   const toggleFullscreen = async (e) => {
     e?.stopPropagation();
     const container = containerRef.current;
     const video = videoRef.current;
     if (!container && !video) return;
 
-    if (isFullscreen) {
-      if (document.fullscreenElement && document.exitFullscreen) {
-        await document.exitFullscreen().catch(() => {});
-      }
-      setIsFullscreen(false);
-      screen.orientation?.unlock?.();
-      return;
-    }
-
     try {
+      const isCurrentlyFullscreen = Boolean(
+        document.fullscreenElement || video?.webkitDisplayingFullscreen,
+      );
+
+      if (isCurrentlyFullscreen) {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (video?.webkitExitFullscreen) {
+          video.webkitExitFullscreen();
+        }
+        screen.orientation?.unlock?.();
+        return;
+      }
+
       if (container?.requestFullscreen) {
         await container.requestFullscreen();
-        setIsFullscreen(true);
-        setShowControls(true);
       } else if (video?.requestFullscreen) {
         await video.requestFullscreen();
-        setIsFullscreen(true);
-        setShowControls(true);
-      } else {
-        setIsFullscreen(true);
-        setShowControls(true);
+      } else if (video?.webkitEnterFullscreen) {
+        await enterNativeFullscreen(video);
       }
 
       if (screen.orientation?.lock) {
@@ -208,8 +235,11 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
           .catch(() => {});
       }
     } catch {
-      setIsFullscreen(true);
-      setShowControls(true);
+      if (video?.webkitEnterFullscreen) {
+        await enterNativeFullscreen(video);
+      } else if (video?.requestFullscreen) {
+        await video.requestFullscreen().catch(() => {});
+      }
     }
   };
 
@@ -222,15 +252,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
   }
 
   return (
-    <div
-      ref={containerRef}
-      onClick={handlePlayerClick}
-      className={
-        isFullscreen
-          ? "fixed inset-0 z-50 flex items-center justify-center bg-black"
-          : "relative"
-      }
-    >
+    <div ref={containerRef} onClick={handlePlayerClick} className="relative">
       <video
         ref={videoRef}
         src={videoUrl}
@@ -256,9 +278,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
           setIsPortrait(video.videoHeight > video.videoWidth);
         }}
         className={`w-full relative z-0 ${
-          isFullscreen
-            ? "max-h-full h-auto object-contain"
-            : "aspect-video object-cover"
+          isFullscreen ? "h-full object-contain" : "aspect-video object-cover"
         } ${isMirrored ? "-scale-x-100" : ""}`}
       />
       <div
