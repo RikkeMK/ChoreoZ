@@ -193,6 +193,8 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
         await container.requestFullscreen();
       } else if (video?.requestFullscreen) {
         await video.requestFullscreen();
+      } else if (video?.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
       }
 
       if (screen.orientation?.lock) {
@@ -201,7 +203,9 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
           .catch(() => {});
       }
     } catch {
-      if (video?.requestFullscreen) {
+      if (video?.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      } else if (video?.requestFullscreen) {
         await video.requestFullscreen().catch(() => {});
       }
     }
