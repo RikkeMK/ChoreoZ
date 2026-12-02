@@ -32,12 +32,36 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
   const [controlsActivity, setControlsActivity] = useState(0);
 
   useEffect(() => {
+    const video = videoRef.current;
+
     const handleFullscreenChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      const active = Boolean(
+        document.fullscreenElement || video?.webkitDisplayingFullscreen,
+      );
+      setIsFullscreen(active);
+      if (active) {
+        setShowControls(true);
+      }
     };
+
+    const handleWebkitBegin = () => {
+      setIsFullscreen(true);
+      setShowControls(true);
+    };
+
+    const handleWebkitEnd = () => {
+      setIsFullscreen(false);
+    };
+
     document.addEventListener("fullscreenchange", handleFullscreenChange);
-    return () =>
+    video?.addEventListener("webkitbeginfullscreen", handleWebkitBegin);
+    video?.addEventListener("webkitendfullscreen", handleWebkitEnd);
+
+    return () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      video?.removeEventListener("webkitbeginfullscreen", handleWebkitBegin);
+      video?.removeEventListener("webkitendfullscreen", handleWebkitEnd);
+    };
   }, []);
 
   useEffect(() => {
@@ -168,6 +192,14 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
     }
   };
 
+  const enterNativeFullscreen = async (video) => {
+    if (!video?.webkitEnterFullscreen) return;
+    if (video.paused) {
+      await video.play().catch(() => {});
+    }
+    video.webkitEnterFullscreen();
+  };
+
   const toggleFullscreen = async (e) => {
     e?.stopPropagation();
     const container = containerRef.current;
@@ -194,7 +226,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
       } else if (video?.requestFullscreen) {
         await video.requestFullscreen();
       } else if (video?.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen();
+        await enterNativeFullscreen(video);
       }
 
       if (screen.orientation?.lock) {
@@ -204,7 +236,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
       }
     } catch {
       if (video?.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen();
+        await enterNativeFullscreen(video);
       } else if (video?.requestFullscreen) {
         await video.requestFullscreen().catch(() => {});
       }
@@ -255,7 +287,9 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
           e.stopPropagation();
         }}
         className={`z-10 transition-opacity duration-300 ${
-          showControls ? "opacity-100" : "pointer-events-none opacity-0"
+          showControls || isFullscreen
+            ? "opacity-100"
+            : "pointer-events-none opacity-0"
         }`}
       >
         {/* Topbjælke */}

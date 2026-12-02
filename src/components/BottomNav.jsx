@@ -37,7 +37,7 @@ const navItems = [
 
 export default function BottomNav() {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-10 pb-[calc(safe-area-inset-bottom)]">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 pb-[calc(safe-area-inset-bottom)]">
       <ul className="flex justify-around items-center w-full h-20 bg-dark2 border-t border-dark3">
         {navItems.map(
           ({
