@@ -260,7 +260,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
       >
         {/* Topbjælke */}
         {(isPlaying || isFullscreen) && (
-          <div className="absolute top-1 right-1 flex gap-3">
+          <div className="absolute top-1 right-1 flex gap-3 z-20">
             <button
               type="button"
               onClick={toggleSequenceLoop}
@@ -303,7 +303,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
         )}
 
         {/* Midterbjælke */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-6">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-6 z-20">
           <button
             type="button"
             onClick={(e) => skipBy(e, -10)}
@@ -335,7 +335,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
         </div>
 
         {/* Bundbjælke */}
-        <div className="absolute bottom-0 w-full px-4">
+        <div className="absolute bottom-0 w-full px-4 z-20">
           <div className="flex justify-between items-end">
             <span
               className={`filter-[drop-shadow(0_2px_2px_rgba(0,0,0,0.9))] font-medium`}
