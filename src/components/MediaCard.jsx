@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { IoHeart, IoHeartOutline } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 
@@ -12,10 +13,32 @@ export default function MediaCard({
   onToggleLike,
 }) {
   const navigate = useNavigate();
+  const [likeAnimation, setLikeAnimation] = useState(false);
+  const timeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => clearTimeout(timeoutRef.current);
+  }, []);
 
   const handleCardClick = () => {
     if (id) {
       navigate(`/video/${id}`);
+    }
+  };
+
+  const handleLikeClick = (e) => {
+    e.stopPropagation();
+
+    if (!isLiked) {
+      setLikeAnimation(true);
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => {
+        setLikeAnimation(false);
+      }, 220);
+    }
+
+    if (onToggleLike) {
+      onToggleLike();
     }
   };
 
@@ -51,13 +74,17 @@ export default function MediaCard({
         {/* LikeButton */}
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (onToggleLike) onToggleLike();
-          }}
-          className="absolute top-1 right-1 p-1.5 text-green bg-dark3 rounded-full"
+          aria-label={isLiked ? "Fjern like" : "Synes godt om"}
+          onClick={handleLikeClick}
+          className="absolute top-1 right-1 p-1.5 text-green bg-dark3 rounded-full transition-transform duration-150 active:scale-90 cursor-pointer"
         >
-          {isLiked ? <IoHeart size={32} /> : <IoHeartOutline size={32} />}
+          <span
+            className={`block transition-transform duration-200 ease-out ${
+              likeAnimation ? "scale-125" : "scale-100"
+            }`}
+          >
+            {isLiked ? <IoHeart size={32} /> : <IoHeartOutline size={32} />}
+          </span>
         </button>
 
         {/* Sang info */}
