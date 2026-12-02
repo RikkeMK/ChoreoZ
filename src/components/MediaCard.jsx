@@ -76,7 +76,7 @@ export default function MediaCard({
           type="button"
           aria-label={isLiked ? "Fjern like" : "Synes godt om"}
           onClick={handleLikeClick}
-          className="absolute top-1 right-1 p-1.5 text-green bg-dark3 rounded-full transition-transform duration-150 active:scale-90 cursor-pointer"
+          className="absolute top-1 right-1 p-1.5 text-green bg-dark3 rounded-full cursor-pointer"
         >
           <span
             className={`block transition-transform duration-200 ease-out ${
