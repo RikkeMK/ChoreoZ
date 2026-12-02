@@ -193,8 +193,6 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
         await container.requestFullscreen();
       } else if (video?.requestFullscreen) {
         await video.requestFullscreen();
-      } else if (video?.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen();
       }
 
       if (screen.orientation?.lock) {
@@ -203,9 +201,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
           .catch(() => {});
       }
     } catch {
-      if (video?.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen();
-      } else if (video?.requestFullscreen) {
+      if (video?.requestFullscreen) {
         await video.requestFullscreen().catch(() => {});
       }
     }
@@ -245,7 +241,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
           setDuration(video.duration || 0);
           setIsPortrait(video.videoHeight > video.videoWidth);
         }}
-        className={`w-full ${
+        className={`w-full relative z-0 ${
           isFullscreen ? "h-full object-contain" : "aspect-video object-cover"
         } ${isMirrored ? "-scale-x-100" : ""}`}
       />
@@ -269,7 +265,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
                   ? "Slå 10 sekunders sekvens-loop fra"
                   : "Gentag de seneste 10 sekunder"
               }
-              className={`p-3 bg-dark3 rounded-full ${isSequenceLoop ? "text-green" : "text-gray"}`}
+              className={`p-3 bg-dark3 rounded-full touch-manipulation select-none ${isSequenceLoop ? "text-green" : "text-gray"}`}
             >
               <FiRepeat size={24} />
             </button>
@@ -280,7 +276,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
               aria-label={
                 isMirrored ? "Slå spejlvending fra" : "Spejlvend video"
               }
-              className={`p-3 bg-dark3 rounded-full ${isMirrored ? "text-green" : "text-gray"}`}
+              className={`p-3 bg-dark3 rounded-full touch-manipulation select-none ${isMirrored ? "text-green" : "text-gray"}`}
             >
               <GoMirror size={24} />
             </button>
@@ -289,7 +285,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
                 type="button"
                 onClick={cycleSpeed}
                 aria-label="Afspilningshastighed"
-                className={`p-3 bg-dark3 rounded-full ${
+                className={`p-3 bg-dark3 rounded-full touch-manipulation select-none ${
                   playbackRate === 1 ? "text-gray" : "text-green font-semibold"
                 }`}
               >
@@ -308,7 +304,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
             type="button"
             onClick={(e) => skipBy(e, -10)}
             aria-label="Spol 10 sekunder tilbage"
-            className="text-md p-3 bg-dark3 rounded-full aspect-square"
+            className="text-md p-3 bg-dark3 rounded-full aspect-square touch-manipulation select-none"
           >
             -10
           </button>
@@ -316,7 +312,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? "Sæt på pause" : "Afspil"}
-            className="flex items-center justify-center aspect-square p-3 bg-dark3 rounded-full"
+            className="flex items-center justify-center aspect-square p-3 bg-dark3 rounded-full touch-manipulation select-none"
           >
             {isPlaying ? (
               <IoPause size={40} />
@@ -328,7 +324,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
             type="button"
             onClick={(e) => skipBy(e, +10)}
             aria-label="Spol 10 sekunder frem"
-            className="text-md p-3 bg-dark3 rounded-full aspect-square"
+            className="text-md p-3 bg-dark3 rounded-full aspect-square touch-manipulation select-none"
           >
             +10
           </button>
@@ -347,6 +343,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
               type="button"
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? "Afslut fuldskærm" : "Fuldskærm"}
+              className="touch-manipulation select-none"
             >
               {isFullscreen ? (
                 <RxExitFullScreen
@@ -370,7 +367,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
             value={Math.min(currentTime, duration || 0)}
             onChange={handleSeek}
             aria-label="Tidslinje"
-            className="w-full accent-green"
+            className="w-full accent-green touch-manipulation"
           />
         </div>
       </div>
