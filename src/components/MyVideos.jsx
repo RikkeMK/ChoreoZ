@@ -170,9 +170,11 @@ export default function MyVideos({ user, onCountChange }) {
 
       if (replaceVideo && videoFile) {
         const baseName = `${user.id}-${Date.now()}`;
-        const fileExt = videoFile.name.split(".").pop() || "mp4";
+        const processedVideoFile =
+          await videoUploadRef.current.prepareVideoForUpload();
+        const fileExt = processedVideoFile.name.split(".").pop() || "mp4";
         nextVideoUrl = await uploadFileToR2(
-          videoFile,
+          processedVideoFile,
           `${baseName}.${fileExt}`,
         );
 
@@ -496,7 +498,7 @@ export default function MyVideos({ user, onCountChange }) {
                   Annuller
                 </button>
                 <Button type="submit" disabled={savingEdit}>
-                  {savingEdit ? "Gemmer..." : "Gem ændringer"}
+                  {savingEdit ? "Behandler video og gemmer..." : "Gem ændringer"}
                 </Button>
               </div>
             </form>

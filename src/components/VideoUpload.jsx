@@ -8,6 +8,7 @@ import {
 import { IoCloudUploadOutline } from "react-icons/io5";
 import { FaTrashCan, FaVideo } from "react-icons/fa6";
 import Button from "./Button";
+import { removeAudioFromVideo } from "../lib/videoProcessing";
 
 function formatTime(seconds = 0) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -24,6 +25,8 @@ const VideoUpload = forwardRef(function VideoUpload(
   const [previewUrl, setPreviewUrl] = useState(null);
   const [duration, setDuration] = useState(0);
   const [thumbTime, setThumbTime] = useState(0);
+  const [isProcessingVideo, setIsProcessingVideo] = useState(false);
+  const [processingProgress, setProcessingProgress] = useState(0);
 
   const fileInputRef = useRef(null);
   const videoRef = useRef(null);
@@ -43,6 +46,16 @@ const VideoUpload = forwardRef(function VideoUpload(
   }, [resetKey, onVideoChange]);
 
   useImperativeHandle(ref, () => ({
+    prepareVideoForUpload: async () => {
+      if (!videoFile) throw new Error("Vælg en video først.");
+      setIsProcessingVideo(true);
+      setProcessingProgress(0);
+      try {
+        return await removeAudioFromVideo(videoFile, setProcessingProgress);
+      } finally {
+        setIsProcessingVideo(false);
+      }
+    },
     captureThumbnail: async () => {
       const video = videoRef.current;
       if (!video || !previewUrl || !video.videoWidth || !video.videoHeight) {
@@ -207,6 +220,13 @@ const VideoUpload = forwardRef(function VideoUpload(
               {videoFile.name}
             </span>
           </div>
+          {isProcessingVideo && (
+            <p className="px-2 text-sm text-gray" role="status">
+              {processingProgress > 0
+                ? `Fjerner lyd fra videoen: ${processingProgress}%`
+                : "Indlæser videobehandling..."}
+            </p>
+          )}
         </div>
       )}
     </div>

@@ -41,12 +41,14 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
       setIsFullscreen(active);
       if (active) {
         setShowControls(true);
+        setControlsActivity((activity) => activity + 1);
       }
     };
 
     const handleWebkitBegin = () => {
       setIsFullscreen(true);
       setShowControls(true);
+      setControlsActivity((activity) => activity + 1);
     };
 
     const handleWebkitEnd = () => {
@@ -277,6 +279,8 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
           setDuration(video.duration || 0);
           setIsPortrait(video.videoHeight > video.videoWidth);
         }}
+        muted
+        volume={0}
         className={`w-full relative z-0 ${
           isFullscreen ? "h-full object-contain" : "aspect-video object-cover"
         } ${isMirrored ? "-scale-x-100" : ""}`}
@@ -287,9 +291,7 @@ export default function VideoPlayer({ videoUrl, imageUrl }) {
           e.stopPropagation();
         }}
         className={`z-10 transition-opacity duration-300 ${
-          showControls || isFullscreen
-            ? "opacity-100"
-            : "pointer-events-none opacity-0"
+          showControls ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
         {/* Topbjælke */}

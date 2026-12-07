@@ -73,12 +73,14 @@ export default function UploadPage({
       setUploading(true);
 
       const videoTitle = selectedSong ? selectedSong.name : "Koreografi";
+      const processedVideoFile =
+        await videoUploadRef.current.prepareVideoForUpload();
 
       // 1. Laver unikt filnavn og uploader video til Cloudflare R2 bucket
       const baseName = `${user.id}-${Date.now()}`;
-      const fileExt = videoFile.name.split(".").pop() || "mp4";
+      const fileExt = processedVideoFile.name.split(".").pop() || "mp4";
       const videoPublicUrl = await uploadFileToR2(
-        videoFile,
+        processedVideoFile,
         `${baseName}.${fileExt}`,
       );
 
@@ -225,7 +227,7 @@ export default function UploadPage({
             />
 
             <Button type="submit" disabled={uploading}>
-              {uploading ? "Uploader video..." : "Upload video"}
+              {uploading ? "Behandler og uploader video..." : "Upload video"}
             </Button>
           </form>
         </div>
