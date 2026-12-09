@@ -71,7 +71,7 @@ export default function SelectField({
 
       {/* Options modal */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs animate-fadeIn">
+        <div className="fixed inset-0 z-60 flex items-end justify-center bg-black/60 backdrop-blur-xs animate-fadeIn">
           <div className="absolute inset-0" onClick={() => setIsOpen(false)} />
 
           <div className="relative w-full max-w-lg bg-dark2 border-t border-dark3 rounded-t-xl p-6 shadow-2xl max-h-[60vh] flex flex-col z-10">
