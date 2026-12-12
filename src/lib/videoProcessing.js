@@ -2,7 +2,6 @@ import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { fetchFile } from "@ffmpeg/util";
 import coreURL from "@ffmpeg/core?url";
 import wasmURL from "@ffmpeg/core/wasm?url";
-import classWorkerURL from "@ffmpeg/ffmpeg/worker?url";
 
 let ffmpeg;
 let ffmpegLoadPromise;
@@ -15,7 +14,7 @@ async function getFFmpeg() {
 
   if (!ffmpegLoadPromise) {
     ffmpegLoadPromise = ffmpeg
-      .load({ coreURL, wasmURL, classWorkerURL })
+      .load({ coreURL, wasmURL })
       .catch((error) => {
         ffmpeg.terminate();
         ffmpeg = undefined;
